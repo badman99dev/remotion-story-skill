@@ -5,6 +5,7 @@ import {EngineTest} from './scenes/EngineTest';
 import {ValleyTest} from './scenes/ValleyTest';
 import {Valley45} from './scenes/Valley45';
 import {WalkPhysicsTest} from './scenes/WalkPhysicsTest';
+import {StageLightTest} from './scenes/StageLightTest';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -53,6 +54,15 @@ export const RemotionRoot: React.FC = () => {
         id="WalkPhysicsTest"
         component={WalkPhysicsTest}
         durationInFrames={120}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{showDebugHud: true}}
+      />
+      <Composition
+        id="StageLightTest"
+        component={StageLightTest}
+        durationInFrames={90}
         fps={30}
         width={1080}
         height={1920}

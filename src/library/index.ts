@@ -4,6 +4,26 @@ export type {CharacterProps, Pose, HeroRigResult, HeroArmIK} from './characters/
 export {STYLES, getStyle, AuraGlow} from './styles';
 export type {Style, AuraGlowProps} from './styles';
 
+export {
+  StageLight,
+  ContactShadow,
+  resolveStageLight,
+  stageLightPosition,
+  makeSilhouetteDepthMaterial,
+  useSilhouetteDepthMaterial,
+  resetLightWarningLog,
+  FRONTAL_CONE,
+  STAGE_PALETTE,
+  LIGHT_WARNING,
+  SILHOUETTE_ALPHA_TEST,
+} from './lighting';
+export type {
+  StageLightProps,
+  StageLightInput,
+  ResolvedStageLight,
+  ContactShadowProps,
+} from './lighting';
+
 export {NightCityBg} from './backgrounds/NightCityBg';
 export type {BackgroundProps} from './backgrounds/NightCityBg';
 export {MountainValleyBg, MAIDAN_Z} from './backgrounds/MountainValleyBg';

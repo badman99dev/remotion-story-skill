@@ -2,13 +2,14 @@
 name: remotion-25d-studio
 description: >-
   MANDATORY for any character animation, background, camera, 2D/2.5D/3D scene,
-  3D model, or physics/IK work inside this Remotion project. The six hard rules:
+  3D model, or physics/IK work inside this Remotion project. The seven hard rules:
   (1) zero useFrame — frame-pure only; (2) zero Z-fighting 2.5D depth standard;
   (3) exact pivot rigging + parent-controlled child locks;
   (4) deterministic baked Matter.js + two-bone IK reach/stretch guard;
-  (5) reusable src/library structure; (6) camera-last workflow. Load and follow
-  this BEFORE writing or editing any animation code so every video reuses the
-  same Character/Background/Camera library instead of rebuilding art.
+  (5) reusable src/library structure; (6) camera-last workflow;
+  (7) frontal theater-stage lighting + anti-cardboard silhouette shadows. Load
+  and follow this BEFORE writing or editing any animation code so every video
+  reuses the same Character/Background/Camera library instead of rebuilding art.
 ---
 
 # Remotion 2.5D Studio — Agent Skill
@@ -35,6 +36,7 @@ src/library/
   models/         .glb/.gltf/.obj wrappers     (Rule 5)
   camera/         <CameraRig> + Colliders      (Rule 6)
   physics/        Matter.js bake + 2-bone IK   (Rule 4)
+  lighting/       <StageLight> + shadows        (Rule 7)
 src/scenes/       scene assembly
 public/models/    3D assets served via staticFile()
 ```
@@ -51,6 +53,9 @@ public/models/    3D assets served via staticFile()
 | IK hand flies off the arm on a far target | distance clamped silently, or over-stretched | **Rule 4** — reach guard: straight-lock (default) or ≤ `1.15×` stretch + warning |
 | Warnings never seen in the render | browser `console.warn` is not forwarded to the CLI | **Rule 4** — return `warnings[]` + on-screen `<PhysicsHud>` |
 | Pendulum stops too fast | Matter's default `gravity: 1` aliases past the sample rate; energy dies in ~1 s | **Rule 4** — `frictionAir: 0.0005`, `damping: 0`, `gravity: 0.1`, sub-steps ≤ `16.67 ms` |
+| Thin "cardboard edge" shadow on a 2.5D plane | light comes from the side/top, so a flat plane casts a razor-thin wall shadow | **Rule 7** — clamp the key light to the frontal cone (−12°…+12° yaw, 10°…25° elevation, Z +10…+15) |
+| Flat cutout casts **no** shadow at all | a single-sided plane is culled in the shadow pass (default `shadowSide = BackSide`) | **Rule 7** — set `shadowSide={THREE.DoubleSide}` on every 2D caster |
+| Shadow is a plain **rectangle**, not the sprite outline | depth pass ignores the texture's alpha | **Rule 7** — `customDepthMaterial` = `MeshDepthMaterial` + `alphaTest: 0.5` |
 
 ---
 
@@ -524,6 +529,90 @@ Fix the path **before** rendering.
 
 ---
 
+## Rule 7 — Frontal Stage Lighting & Anti-Cardboard Shadow Guard (`src/library/lighting/`)
+
+**Folk-puppet / theater-stage look (Krish, Trish & Baltiboy style).** In 2.5D the
+world is flat planes: a side- or top-lit key light turns each plane into a thin
+"cardboard edge" and the whole diorama reads as cutout paper. So the **key light
+is locked to a frontal cone in front of the audience** and all shadows are soft
+**silhouettes** falling behind the cast.
+
+> **Hinglish:** Roshni sirf audience ke saamne se aati hai — kabhi side ya
+> upar se nahi. Warna 2.5D plane ki patli "cardboard" shadow ban jaati hai.
+
+### Frontal light cone (never side-lit, never top-down)
+
+| Axis | Allowed | Meaning |
+| --- | --- | --- |
+| Horizontal yaw | **−12° … +12°** | key light stays in front, tiny side bias only |
+| Elevation | **+10° … +25°** | gentle overhead-soft, never straight down |
+| Distance Z | **+10 … +15** | always on the **audience (+Z)** side |
+
+Any request outside the cone is **clamped** and logs:
+
+```
+⚠️ Light Angle Warning: Clamped to frontal stage cone to prevent cardboard edge shadow
+```
+
+### Two shadow gotchas (both bite silently)
+
+1. **Flat planes cast nothing by default.** A single-sided `planeGeometry` is
+   culled in the shadow depth pass (`shadowSide` defaults to `BackSide`), so the
+   cutout produces **no shadow** while a 3D box beside it casts fine. Set
+   `shadowSide={THREE.DoubleSide}` on **every** 2D caster.
+2. **Textured cutouts cast a full rectangle.** Give any `castShadow` sprite a
+   `customDepthMaterial` = `MeshDepthMaterial` with `alphaTest: 0.5`, so the
+   depth pass respects the texture alpha and casts the exact silhouette.
+
+### Contact shadow (the shadow under the feet)
+
+A soft radial shadow plane at `groundY + 0.02`, `renderOrder={-1}`,
+`depthWrite={false}`. Its radius grows and its opacity fades with the pelvis
+bounce so it never looks glued.
+
+### Warm stage palette
+
+| Light | Color | Intensity |
+| --- | --- | --- |
+| Ambient fill | `#fff5e4` | `0.65` |
+| Frontal key (`directionalLight`) | `#ffe4b5` | `1.2` |
+
+### Library
+
+`src/library/lighting/StageLight.tsx` exports:
+
+- `<StageLight />` — ambient + frontal key, auto-clamps the cone and warns.
+- `<ContactShadow x y z radius opacity bounce />` — soft foot shadow at `y + 0.02`.
+- `resolveStageLight({yawDeg, elevationDeg, z})` — pure clamp (returns
+  `warnings[]` + `clampedYaw/Elevation/Z`, mirroring Rule 4's warning style).
+- `makeSilhouetteDepthMaterial({map})` / `useSilhouetteDepthMaterial(map)` —
+  double-safe `MeshDepthMaterial` + `alphaTest 0.5`.
+- `FRONTAL_CONE`, `STAGE_PALETTE`, `LIGHT_WARNING`, `resetLightWarningLog`.
+
+```tsx
+<ThreeCanvas width={width} height={height} shadows="soft">
+  <StageLight aim={[0, floorY + 0.4, -5]} yawDeg={8} elevationDeg={18} z={12} />
+
+  {/* lit surfaces must receiveShadow — standard material, not basic */}
+  <mesh position={[0, floorY, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+    <planeGeometry args={[40, 24]} />
+    <meshStandardMaterial color="#c98a4b" roughness={1} />
+  </mesh>
+
+  {/* flat 2D caster: BOTH props are mandatory */}
+  <BaseHero position={[0, 0, 0.25]} action="walk" castShadow />
+
+  <ContactShadow x={0} y={floorY} radius={0.6} bounce={0.2} />
+</ThreeCanvas>
+```
+
+**Note:** `meshBasicMaterial` characters ignore light (they stay their flat
+color on purpose) but **still cast shadows** once `castShadow` +
+`shadowSide={DoubleSide}` are set. Lit walls/floors must be
+`meshStandardMaterial` + `receiveShadow`.
+
+---
+
 ## New-video recipe (3-phase)
 
 1. **Phase 1** — build the diorama + cast (backgrounds, characters, styles) in world coordinates.
@@ -547,4 +636,7 @@ Fix the path **before** rendering.
 - [ ] Debug overlay is behind a `showDebugHud` prop (default **false**); the final render has no HUD.
 - [ ] Scene split into `<WorldStage />` (no camera code) + `<CameraDirector />`; character motion never faked for the camera.
 - [ ] Camera pinned (`fov = 50`), smooth `Easing.bezier` curves, `2.5d` locks yaw/pitch to 0, collision guard on.
+- [ ] Key light is inside the frontal cone (yaw −12°…+12°, elevation 10°…+25°, Z +10…+15); no `⚠️ Light Angle Warning` before the final render.
+- [ ] Every 2D caster has `castShadow` **and** `shadowSide={THREE.DoubleSide}`; textured cutouts also have `customDepthMaterial` (alphaTest `0.5`).
+- [ ] Lit walls/floors are `meshStandardMaterial` + `receiveShadow`; a soft `<ContactShadow>` sits at `groundY + 0.02` under the feet.
 - [ ] New character/style/background/model saved into `src/library/`, not inlined.

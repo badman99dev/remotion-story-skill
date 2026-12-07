@@ -15,7 +15,7 @@ model, scene, or physics/IK work, you MUST:
 3. If a needed character/background/model does not exist, create it in
    `src/library/` following the skill's standard prop contracts, then import it.
 
-## The six hard rules (summary — the skill has full detail + code)
+## The seven hard rules (summary — the skill has full detail + code)
 
 1. **Zero `useFrame`.** Drive every motion from `useCurrentFrame()` /
    `useVideoConfig()` / `interpolate()` / `spring()`. Never `useFrame`,
@@ -57,6 +57,17 @@ model, scene, or physics/IK work, you MUST:
    (`<CameraRig mode="2.5d" enableCollisionGuard />`) added **last**. Never fake
    character motion to fit the camera. Camera: smooth `Easing.bezier` curves
    only (never linear), `2.5d` mode locks yaw/pitch to `0`, pin `camera.fov = 50`.
+7. **Frontal theater-stage lighting + anti-cardboard shadows.** Key light lives
+   only in the frontal cone — yaw `−12°…+12°`, elevation `10°…+25°`, Z `+10…+15`
+   — so a 2.5D plane never casts a thin "cardboard edge" shadow (out-of-cone is
+   clamped + logs `⚠️ Light Angle Warning: Clamped to frontal stage cone to
+   prevent cardboard edge shadow`). Every flat 2D caster needs **`castShadow` +
+   `shadowSide={THREE.DoubleSide}`** (a single-sided plane is culled in the
+   shadow pass and casts nothing); textured cutouts also need a
+   `customDepthMaterial` (`MeshDepthMaterial` + `alphaTest: 0.5`) to cast a
+   silhouette, not a rectangle. Warm palette: ambient `#fff5e4 ×0.65` + frontal
+   `directionalLight #ffe4b5 ×1.2`; soft `<ContactShadow>` at `groundY + 0.02`
+   scales with the pelvis bounce. All in `src/library/lighting/`.
 
 ## Commands
 
@@ -76,6 +87,7 @@ src/library/backgrounds/  # multi-layer Z-depth dioramas
 src/library/models/       # 3D (.glb/.gltf/.obj+.mtl) wrappers
 src/library/camera/       # CameraRig + Colliders (collision guard)
 src/library/physics/      # Matter.js bake, child locks, IK reach guard, FABRIK
+src/library/lighting/     # <StageLight> frontal cone + silhouette/contact shadows
 src/scenes/               # <WorldStage/> + <CameraDirector/>
 public/models/            # 3D assets served via staticFile()
 ```

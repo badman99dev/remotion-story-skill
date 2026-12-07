@@ -1,4 +1,5 @@
 import React from 'react';
+import * as THREE from 'three';
 import {useCurrentFrame} from 'remotion';
 import {
   ChildLock,
@@ -37,6 +38,8 @@ export interface CharacterProps {
   ikTarget?: [number, number];
   /** Allow subtle 1.15× stretch when the IK target is out of reach. */
   ikAllowStretch?: boolean;
+  /** Cast theater shadows (Rule 7 — requires <ThreeCanvas shadows>). */
+  castShadow?: boolean;
 }
 
 const UPPER_LEN = 0.55;
@@ -92,24 +95,25 @@ const Arm: React.FC<{
   stretch?: number;
   showPins: boolean;
   handChild?: React.ReactNode;
-}> = ({side, shoulder, elbow, wrist, stretch = 1, showPins, handChild}) => (
+  castShadow?: boolean;
+}> = ({side, shoulder, elbow, wrist, stretch = 1, showPins, handChild, castShadow = false}) => (
   <group position={[side * SHOULDER[0], SHOULDER[1], 0.1]} rotation={[0, 0, shoulder]}>
     <group scale={[1, stretch, 1]}>
-      <mesh position={[0, -UPPER_LEN / 2, 0]}>
+      <mesh position={[0, -UPPER_LEN / 2, 0]} castShadow={castShadow}>
         <planeGeometry args={[0.24, UPPER_LEN]} />
-        <meshBasicMaterial color={SHIRT} />
+        <meshBasicMaterial color={SHIRT} shadowSide={THREE.DoubleSide} />
       </mesh>
       {showPins && <Pin />}
       <group position={[0, -UPPER_LEN, 0.05]} rotation={[0, 0, elbow]}>
-        <mesh position={[0, -FORE_LEN / 2, 0]}>
+        <mesh position={[0, -FORE_LEN / 2, 0]} castShadow={castShadow}>
           <planeGeometry args={[0.21, FORE_LEN]} />
-          <meshBasicMaterial color={SHIRT} />
+          <meshBasicMaterial color={SHIRT} shadowSide={THREE.DoubleSide} />
         </mesh>
         {showPins && <Pin />}
         <group position={[0, -FORE_LEN, 0.05]} rotation={[0, 0, wrist]}>
-          <mesh position={[0, -HAND_LEN / 2, 0]}>
+          <mesh position={[0, -HAND_LEN / 2, 0]} castShadow={castShadow}>
             <planeGeometry args={[0.23, HAND_LEN]} />
-            <meshBasicMaterial color={SKIN} />
+            <meshBasicMaterial color={SKIN} shadowSide={THREE.DoubleSide} />
           </mesh>
           {showPins && <Pin />}
           {handChild}
@@ -125,23 +129,24 @@ const Leg: React.FC<{
   knee: number;
   ankle: number;
   showPins: boolean;
-}> = ({side, hip, knee, ankle, showPins}) => (
+  castShadow?: boolean;
+}> = ({side, hip, knee, ankle, showPins, castShadow = false}) => (
   <group position={[side * 0.3, 0, side === -1 ? 0.05 : 0.12]} rotation={[0, 0, hip]}>
-    <mesh position={[0, -THIGH_LEN / 2, 0]}>
+    <mesh position={[0, -THIGH_LEN / 2, 0]} castShadow={castShadow}>
       <planeGeometry args={[0.3, THIGH_LEN]} />
-      <meshBasicMaterial color={PANTS} />
+      <meshBasicMaterial color={PANTS} shadowSide={THREE.DoubleSide} />
     </mesh>
     {showPins && <Pin />}
     <group position={[0, -THIGH_LEN, 0.05]} rotation={[0, 0, knee]}>
-      <mesh position={[0, -SHIN_LEN / 2, 0]}>
+      <mesh position={[0, -SHIN_LEN / 2, 0]} castShadow={castShadow}>
         <planeGeometry args={[0.26, SHIN_LEN]} />
-        <meshBasicMaterial color={PANTS} />
+        <meshBasicMaterial color={PANTS} shadowSide={THREE.DoubleSide} />
       </mesh>
       {showPins && <Pin />}
       <group position={[0, -SHIN_LEN, 0.05]} rotation={[0, 0, ankle]}>
-        <mesh position={[FOOT_LEN / 3, -FOOT_H / 2, 0]}>
+        <mesh position={[FOOT_LEN / 3, -FOOT_H / 2, 0]} castShadow={castShadow}>
           <planeGeometry args={[FOOT_LEN, FOOT_H]} />
-          <meshBasicMaterial color={SHOE} />
+          <meshBasicMaterial color={SHOE} shadowSide={THREE.DoubleSide} />
         </mesh>
         {showPins && <Pin />}
       </group>
@@ -424,6 +429,7 @@ export const BaseHero: React.FC<CharacterProps> = ({
   showPins = false,
   ikTarget,
   ikAllowStretch = false,
+  castShadow = false,
 }) => {
   const frame = useCurrentFrame();
   const rig = solveHeroRig(action, frame, ikTarget, ikAllowStretch);
@@ -443,25 +449,25 @@ export const BaseHero: React.FC<CharacterProps> = ({
     <group position={position} scale={[scale * facing, scale, scale]}>
       {/* pelvis: vertical bounce + lateral weight shift */}
       <group position={[p.swayX, p.bob - PELVIS_Y, 0]}>
-        <Leg side={-1} hip={p.hipL} knee={p.kneeL} ankle={p.ankleL} showPins={showPins} />
-        <Leg side={1} hip={p.hipR} knee={p.kneeR} ankle={p.ankleR} showPins={showPins} />
+        <Leg side={-1} hip={p.hipL} knee={p.kneeL} ankle={p.ankleL} showPins={showPins} castShadow={castShadow} />
+        <Leg side={1} hip={p.hipR} knee={p.kneeR} ankle={p.ankleR} showPins={showPins} castShadow={castShadow} />
 
         {/* torso pivots on the pelvis */}
         <group rotation={[0, 0, p.lean]}>
-          <mesh position={[0, PELVIS_Y, 0]}>
+          <mesh position={[0, PELVIS_Y, 0]} castShadow={castShadow}>
             <planeGeometry args={[1.0, 1.5]} />
-            <meshBasicMaterial color={SHIRT} />
+            <meshBasicMaterial color={SHIRT} shadowSide={THREE.DoubleSide} />
           </mesh>
 
           {/* head — neck pin */}
           <group position={[0, PELVIS_Y + 0.78, 0.05]} rotation={[0, 0, p.head]}>
-            <mesh position={[0, 0.36, 0]}>
+            <mesh position={[0, 0.36, 0]} castShadow={castShadow}>
               <circleGeometry args={[0.44, 48]} />
-              <meshBasicMaterial color={SKIN} />
+              <meshBasicMaterial color={SKIN} shadowSide={THREE.DoubleSide} />
             </mesh>
-            <mesh position={[0, 0.5, 0.02]}>
+            <mesh position={[0, 0.5, 0.02]} castShadow={castShadow}>
               <circleGeometry args={[0.45, 48, Math.PI * 0.15, Math.PI * 0.95]} />
-              <meshBasicMaterial color={HAIR} />
+              <meshBasicMaterial color={HAIR} shadowSide={THREE.DoubleSide} />
             </mesh>
             {[
               [-0.15, 0.38],
@@ -488,7 +494,7 @@ export const BaseHero: React.FC<CharacterProps> = ({
             {showPins && <Pin />}
           </group>
 
-          <Arm side={-1} shoulder={p.shL} elbow={p.elL} wrist={p.wrL} showPins={showPins} />
+          <Arm side={-1} shoulder={p.shL} elbow={p.elL} wrist={p.wrL} showPins={showPins} castShadow={castShadow} />
           <Arm
             side={1}
             shoulder={p.shR}
@@ -497,6 +503,7 @@ export const BaseHero: React.FC<CharacterProps> = ({
             stretch={p.stretchR}
             showPins={showPins}
             handChild={held}
+            castShadow={castShadow}
           />
         </group>
       </group>
