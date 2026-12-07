@@ -1,5 +1,5 @@
-export {BaseHero} from './characters/BaseHero';
-export type {CharacterProps} from './characters/BaseHero';
+export {BaseHero, solveHeroRig, solveHeroArmIK, HERO_PELVIS_Y} from './characters/BaseHero';
+export type {CharacterProps, Pose, HeroRigResult, HeroArmIK} from './characters/BaseHero';
 
 export {STYLES, getStyle, AuraGlow} from './styles';
 export type {Style, AuraGlowProps} from './styles';
@@ -20,10 +20,32 @@ export type {
   GuardResult,
 } from './camera';
 
-export {solveTwoBoneIK, fabrik, bakePendulum, samplePendulum} from './physics';
+export {
+  solveBoneChain,
+  solveTwoBoneIK,
+  solveTwoBoneIKRig,
+  fk2BoneMatter,
+  fk2BoneRig,
+  fabrik,
+  bakePendulum,
+  samplePendulum,
+  clampDeg,
+  degToRad,
+  radToDeg,
+  emitPhysicsWarning,
+  resetPhysicsWarningLog,
+} from './physics';
 export type {
   Vec2,
+  ChildLock,
+  ChildLockMode,
+  JointNode,
+  SolvedJoint,
+  BoneChainResult,
+  IKOptions,
+  ReachGuard,
   TwoBoneSolution,
+  RigIKSolution,
   PendulumOptions,
   PendulumBake,
 } from './physics';

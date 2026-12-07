@@ -29,12 +29,24 @@ model, scene, or physics/IK work, you MUST:
    objects standing on a surface live in that surface's Z-zone at `+0.05`.
    **Non-destructive VFX:** glow/aura/rim = a separate additive plane at
    `charZ ± 0.05`; never modify the character mesh.
-3. **Exact pivot rigging.** Limb pivot = parent `<group position={[jointX, jointY, z]}>`;
-   the child mesh sits at `[0, -length / 2, 0]` so the joint never gaps.
-4. **Deterministic Matter.js + two-bone IK.** `matter-js`: `frictionAir: 0.0005`,
-   `damping: 0`, step with `Matter.Engine.update(engine, 1000 / fps)` — and
-   **bake once, sample by frame** (never step live during render). Limb targets
-   via `solveTwoBoneIK(...)`. Both live in `src/library/physics/`.
+3. **Exact pivot rigging + parent-controlled child locks.** Limb pivot = parent
+   `<group position={[jointX, jointY, z]}>`; the child mesh sits at
+   `[0, -length / 2, 0]` so the joint never gaps. Every parent declares a
+   `childLock` for its child (`solveBoneChain`): `free` range (shoulder→elbow
+   `[0°, 145°]`, hip→knee `[-140°, 0°]`), `rigidLock` child local `0°` (weapon
+   hold) or `worldStabilize` (knee→ankle stays flat on the ground). Out-of-range
+   requests are clamped and log `⚠️ Child Rotation Lock Warning: [parent] locked
+   [child] …`. `walk` = pelvis bounce + lateral weight shift + heel→toe roll +
+   opposite arm/leg counter-swing — never a rope swing.
+4. **Deterministic Matter.js + two-bone IK reach guard.** `matter-js`:
+   `frictionAir: 0.0005`, `damping: 0`, `gravity: 0.1`, step in sub-steps of
+   ≤ `16.67 ms` — and **bake once, sample by frame** (never step live during
+   render). Targets beyond the pins straight-lock (`allowStretch: false`) or
+   stretch ≤ `1.15×`, always logging
+   `⚠️ Bone Reach Warning: Target exceeds pin distance`. Warnings are returned
+   from the solvers too (browser console is not forwarded to the CLI) — show
+   them behind a `showDebugHud` prop, default `false`. All live in
+   `src/library/physics/`.
 5. **Reusable library.** Art lives in `src/library/{characters,styles,backgrounds,models,camera,physics}/`,
    never inline in a scene. `characters/` = skeleton/rig only; `styles/` = visual
    skins/art-styles on top of a rig.
@@ -63,7 +75,7 @@ src/library/styles/       # visual skins / art-styles on top of a rig
 src/library/backgrounds/  # multi-layer Z-depth dioramas
 src/library/models/       # 3D (.glb/.gltf/.obj+.mtl) wrappers
 src/library/camera/       # CameraRig + Colliders (collision guard)
-src/library/physics/      # Matter.js bake, two-bone IK, FABRIK
+src/library/physics/      # Matter.js bake, child locks, IK reach guard, FABRIK
 src/scenes/               # <WorldStage/> + <CameraDirector/>
 public/models/            # 3D assets served via staticFile()
 ```

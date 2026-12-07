@@ -4,7 +4,8 @@ description: >-
   MANDATORY for any character animation, background, camera, 2D/2.5D/3D scene,
   3D model, or physics/IK work inside this Remotion project. The six hard rules:
   (1) zero useFrame — frame-pure only; (2) zero Z-fighting 2.5D depth standard;
-  (3) exact pivot rigging; (4) deterministic baked Matter.js + two-bone IK;
+  (3) exact pivot rigging + parent-controlled child locks;
+  (4) deterministic baked Matter.js + two-bone IK reach/stretch guard;
   (5) reusable src/library structure; (6) camera-last workflow. Load and follow
   this BEFORE writing or editing any animation code so every video reuses the
   same Character/Background/Camera library instead of rebuilding art.
@@ -44,7 +45,12 @@ public/models/    3D assets served via staticFile()
 | --- | --- | --- |
 | Buildings flicker (Z-fighting) | two overlapping planes on the **same Z** | **Rule 2** — min `0.05` Z gap + `depthWrite={false}` |
 | Arm detaches from shoulder | mesh centered on the joint, no `-length/2` offset | **Rule 3** — pivot group + child at `[0, -length/2, 0]` |
-| Pendulum stops too fast | near-zero angular energy lost, tiny start angle | **Rule 4** — `frictionAir: 0.002` + start ≥ `35°` |
+| Elbow/knee hyper-extends or bends the wrong way | child joint has no parent-defined limit | **Rule 3** — parent `childLock` (`minDeg`/`maxDeg`) via `solveBoneChain` |
+| Weapon slips out of a rigid hand | child follows the parent loosely | **Rule 3** — `mode: 'rigidLock'` (child local `0°`) |
+| Shoe floats/slides while the leg swings | foot angle is local, so it rotates with the shin | **Rule 3** — `mode: 'worldStabilize'` on `knee → ankle` |
+| IK hand flies off the arm on a far target | distance clamped silently, or over-stretched | **Rule 4** — reach guard: straight-lock (default) or ≤ `1.15×` stretch + warning |
+| Warnings never seen in the render | browser `console.warn` is not forwarded to the CLI | **Rule 4** — return `warnings[]` + on-screen `<PhysicsHud>` |
+| Pendulum stops too fast | Matter's default `gravity: 1` aliases past the sample rate; energy dies in ~1 s | **Rule 4** — `frictionAir: 0.0005`, `damping: 0`, `gravity: 0.1`, sub-steps ≤ `16.67 ms` |
 
 ---
 
@@ -213,16 +219,90 @@ chains above. Rules:
 
 This guarantees **no gaps, no detach, and every joint locked to its pin.**
 
+### Parent-Controlled Child Locks (Blender-style) — `solveBoneChain`
+
+A joint mesh is not enough: every **parent** must declare what its **child** is
+allowed to do. `solveBoneChain` walks the chain parent-first and applies the
+parent's `childLock` to the child:
+
+| Field | Meaning |
+| --- | --- |
+| `minDeg` / `maxDeg` | allowed child **local** rotation range |
+| `mode: 'free'` | child rotates inside `[minDeg, maxDeg]` |
+| `mode: 'rigidLock'` | child local angle forced to `0°` (weapon hold) |
+| `mode: 'worldStabilize'` | child counter-rotates so its **world** angle stays at `worldTargetDeg` while the parent moves (flat foot) |
+
+```ts
+import {solveBoneChain} from '../physics';
+
+const res = solveBoneChain([
+  {name: 'shoulder', angleDeg: 20, childLock: {minDeg: 0, maxDeg: 145, mode: 'free'}},
+  {name: 'elbow', parent: 'shoulder', angleDeg: 160},          // clamped to 145
+]);
+res.world.elbow.localDeg;   // 145  → the child can never hyper-extend
+res.warnings;               // + console.warn (deduped)
+```
+
+Standard lock table (use these):
+
+| Parent | Child | Lock |
+| --- | --- | --- |
+| `shoulder` | `elbow` | `free`, `[0°, 145°]` |
+| `elbow` | `wrist` | `free`, `[-20°, 60°]` |
+| `hip` | `knee` | `free`, `[-140°, 0°]` (knee only bends back) |
+| `knee` | `ankle` | `worldStabilize`, `[-45°, 45°]`, `worldTargetDeg` = heel→toe roll |
+
+**Clamp + warn (mandatory).** Any animation that pushes a child out of its range
+gets clamped and logs once:
+
+```
+⚠️ Child Rotation Lock Warning: [shoulder] locked [elbow] to [0°, 145°] (requested 160°)
+⚠️ Child Rotation Lock Warning: [shoulder] locked [elbow] rigidly at 0° (requested 24°)
+⚠️ Child Rotation Lock Warning: [knee] stabilised [ankle] to world 0° but local limit [-45°, 45°] forced -52°
+```
+
+The same messages are returned in `res.warnings` so a HUD can print them in the
+render (browser console output is not forwarded to the CLI).
+
+### Realistic locomotion (weight-shift walk)
+
+Never swing the limbs like a rope. A believable `walk` action needs:
+
+- **Pelvis vertical bounce** — lowest at double support, highest at mid-stance:
+  `bob = -0.055 * (1 - |cos(ph)|)`; plus **lateral weight shift**
+  `swayX = 0.07 * cos(ph)` toward the stance leg (applied to the pelvis group,
+  so legs + torso ride it together).
+- **Heel-to-toe foot roll** — during contact the `knee` locks the `ankle` with
+  `mode: 'worldStabilize'` so the shoe stays flat on the ground (the "sole
+  cannot slide" guarantee), with `worldTargetDeg` rolling `+10°` (heel strike,
+  toe up) → `0°` (flat) → `−20°` (toe-off, heel up).
+- **Opposite arm/leg counter-swing** — the arm on the same side as the forward
+  leg swings *back*, with the elbow trailing: `shL = -22° * sin(ph)`,
+  `shR = +22° * sin(ph)`.
+- `hip` swings the thigh ±26° and the knee flexes up to ~62° during swing —
+  both still inside the lock table above.
+
+`BaseHero` implements exactly this (see `solveHeroRig`).
+
 ---
 
-## Rule 4 — Deterministic Matter.js & 2-Bone IK (`src/library/physics/`)
+## Rule 4 — Deterministic Matter.js, Child Locks, Reach Guard & 2-Bone IK (`src/library/physics/`)
+
+`src/library/physics/` is the single math surface: `solveBoneChain` (Rule 3
+parent-controlled child locks), `solveTwoBoneIK` / `solveTwoBoneIKRig` (reach &
+stretch guard), `fabrik`, plus the Matter.js bake. All are **pure functions** —
+no engine is stepped at render time.
 
 Multi-joint pendulums / chains / ropes use `matter-js` with **`frictionAir:
-0.002`** and an **initial displacement ≥ `35°`** so the swing reads clearly.
+0.0005`**, **constraint `damping: 0`** and an **initial displacement ≥ `35°`** so
+the swing reads clearly. Matter's gravity is in pixel/step² units: at the
+default `1` a 1.25-unit chain swings faster than the sample rate and the solver
+eats the energy (the chain dies in ~1 s) — bake with **`gravity: 0.1`**.
 
 **CRITICAL:** never step matter live during render (frames render in parallel).
-**Bake once → sample by frame.** The fixed-timestep step lives inside the bake
-loop:
+**Bake once → sample by frame.** The bake integrates each frame with fixed
+sub-steps of **≤ `16.667 ms`** (Matter's recommended delta), so `fps` never
+changes the simulated path:
 
 ```ts
 import Matter from 'matter-js';
@@ -231,9 +311,10 @@ export function bakePendulum(opts: {
   frames: number; fps: number; seg?: number; links?: number;
   startAngleDeg?: number; frictionAir?: number;
 }) {
-  const {frames, fps, seg = 1.25, links = 3, startAngleDeg = 40, frictionAir = 0.002} = opts;
+  const {frames, fps, seg = 1.25, links = 3, startAngleDeg = 40,
+         frictionAir = 0.0005, gravity = 0.1} = opts;
   const engine = Matter.Engine.create();
-  engine.gravity.y = 1;
+  engine.gravity.y = gravity;
   const th = (startAngleDeg * Math.PI) / 180;
   const bodies = Array.from({length: links}, (_, i) => {
     const d = (i + 1) * seg;                                  // chain laid out at angle th
@@ -246,8 +327,9 @@ export function bakePendulum(opts: {
   }
   Matter.Composite.add(engine.world, cons);
   const traj: number[][] = [];
+  const sub = Math.max(1, Math.ceil(1000 / fps / 16.667));  // ≤ 16.67 ms sub-steps
   for (let f = 0; f < frames; f++) {
-    Matter.Engine.update(engine, 1000 / fps);                 // fixed timestep, frame loop
+    for (let s = 0; s < sub; s++) Matter.Engine.update(engine, 1000 / fps / sub);
     traj.push(bodies.flatMap((b) => [b.position.x, b.position.y]));
   }
   return {traj, seg};                                         // matter space (y = down)
@@ -261,23 +343,53 @@ const p = PENDULUM.traj[Math.min(frame, PENDULUM.traj.length - 1)];
 `Matter.Constraint` is the "pin". For ragdolls, pin joints with constraints,
 bake, then animate. Draw by flipping y: `threeY = anchorY - matterY`.
 
-**Two-bone IK** (hand/grab target — the "pull the end, elbow bends" case):
+**Two-bone IK with reach & stretch guard** (hand/grab/foot target):
 
 ```ts
-export function solveTwoBoneIK(
-  root: {x: number; y: number}, target: {x: number; y: number},
-  len1: number, len2: number, bend: 1 | -1 = 1,
-): {rootAngle: number; jointAngle: number} {
-  const dx = target.x - root.x, dy = target.y - root.y;
-  let dist = Math.hypot(dx, dy);
-  dist = Math.min(dist, len1 + len2 - 1e-3);
-  dist = Math.max(dist, Math.abs(len1 - len2) + 1e-3);
-  const base = Math.atan2(dy, dx);
-  const a = Math.acos(Math.min(1, Math.max(-1, (len1 * len1 + dist * dist - len2 * len2) / (2 * len1 * dist))));
-  const b = Math.acos(Math.min(1, Math.max(-1, (len1 * len1 + len2 * len2 - dist * dist) / (2 * len1 * len2))));
-  return {rootAngle: base + bend * a, jointAngle: bend * (Math.PI - b)};
-}
+const sol = solveTwoBoneIK(root, target, len1, len2, bend, {
+  bend: 1,                 // 1 = elbow clockwise, -1 = counter-clockwise
+  allowStretch: false,     // default: over-reach straight-locks the limb
+  maxStretch: 1.15,        // hard ceiling when stretch is allowed
+  label: 'armR',           // shown in the warning
+});
+sol.rootAngle; sol.jointAngle;         // radians
+sol.stretch;                           // 1 = none, up to maxStretch
+sol.distance; sol.clamped; sol.warnings;
 ```
+
+**Reach guard rule (never let a pin fly off the body):**
+
+| Case | Behaviour |
+| --- | --- |
+| `dist > len1 + len2`, `allowStretch: false` | limb **straight-locks** (angles stay attached), `clamped = true` |
+| `dist > len1 + len2`, `allowStretch: true` | bone lengths scale up to **`1.15×`**, tip lands exactly on the target |
+| `dist > maxStretch × reach` | clamped to the ceiling + warning |
+| `dist < |len1 − len2|` | over-bend lock + warning |
+
+```
+⚠️ Bone Reach Warning: Target exceeds pin distance (d=1.4, reach=1.1) — limb straight-locked, pin kept attached [armR]
+⚠️ Bone Reach Warning: Target exceeds pin distance (d=1.4, reach=1.1) — stretched 1.15× (max 1.15×) [armR]
+```
+
+**Rig-space variant.** Bone chains in this project point along **−y** at `0 rad`
+and rotate toward **+x** for positive angles, so rigs use `solveTwoBoneIKRig`
+(elbow/knee always flexes **positive**), verified with `fk2BoneRig`:
+
+```ts
+// target is relative to the shoulder/hip, pelvis-space, y up
+const ik = solveTwoBoneIKRig({x: dx, y: dy}, upperLen, foreLen, {allowStretch: true, label: 'armR'});
+const tip = fk2BoneRig(shoulder, ik.shoulderAngle, ik.elbowAngle, upperLen * ik.stretch, foreLen * ik.stretch);
+```
+
+`BaseHero` exposes `solveHeroArmIK(pelvisTarget)` (target in **pelvis space**,
+`y = 0` at the pelvis — see `HERO_PELVIS_Y`) and feeds the result through
+`solveBoneChain` so the IK elbow is still clamped to `[0°, 145°]`.
+
+**Warning plumbing (Rule 1-safe).** `emitPhysicsWarning` prints each unique
+message once with `console.warn` and every solve also **returns** its warnings,
+because browser console output is **not** forwarded to the Remotion CLI. Scenes
+must render those warnings on screen (see `<PhysicsHud>` in
+`src/scenes/WalkPhysicsTest.tsx`).
 
 (For chains longer than 2 bones use FABRIK — pure math, deterministic.)
 
@@ -287,12 +399,12 @@ export function solveTwoBoneIK(
 
 | Folder | Contents | Standard props |
 | --- | --- | --- |
-| `characters/` | rigged characters (**skeleton/rig only**) | `{position, scale, action, expression, facing, heldItem}` |
+| `characters/` | rigged characters (**skeleton/rig only**) | `{position, scale, action, expression, facing, heldItem, ikTarget?}` |
 | `styles/` | **visual skins / art-styles** applied on top of a rig | `{skin, palette, outline?}` |
 | `backgrounds/` | multi-layer Z-depth dioramas | `{timeOfDay?, variant?, z?}` |
 | `models/` | `.glb`/`.gltf`/`.obj` wrappers via `staticFile()` | same as `characters` |
 | `camera/` | `<CameraRig mode? preset? enableCollisionGuard?>` | `{mode, preset, zoom, lookY, panX, orbit}` |
-| `physics/` | Matter bake + two-bone IK + FABRIK | pure functions |
+| `physics/` | Matter bake + child locks + two-bone IK reach guard + FABRIK | pure functions |
 
 **Rigging vs styling are separate.** `characters/` owns the pin skeleton and
 animation (Rule 3); `styles/` owns palettes, outlines and skin art. A skin
@@ -428,7 +540,11 @@ Fix the path **before** rendering.
 - [ ] Grounded props share their surface's Z-zone (`+0.05`), never a far zone.
 - [ ] VFX (glow/aura/rim) is a **separate** additive plane at `charZ ± 0.05`; the character mesh is untouched.
 - [ ] Limbs pivot on a `<group>` at the joint; mesh offset `[0, -length/2, 0]`; joint child `z = 0.05`.
-- [ ] Matter.js **baked** (`frictionAir 0.0005`, `damping: 0`), sampled by frame; IK is pure math.
+- [ ] Every child joint has a parent `childLock` (`free` range / `rigidLock` / `worldStabilize`) via `solveBoneChain`.
+- [ ] `walk` uses pelvis bounce + lateral weight shift + heel→toe roll + opposite arm/leg counter-swing (no rope swing).
+- [ ] Matter.js **baked** (`frictionAir 0.0005`, `damping: 0`, `gravity: 0.1`, sub-steps ≤ `16.67 ms`), sampled by frame; IK is pure math.
+- [ ] IK uses the reach guard: straight-lock or ≤ `1.15×` stretch; `⚠️ Bone Reach Warning` / `⚠️ Child Rotation Lock Warning` cleaned up before the final render.
+- [ ] Debug overlay is behind a `showDebugHud` prop (default **false**); the final render has no HUD.
 - [ ] Scene split into `<WorldStage />` (no camera code) + `<CameraDirector />`; character motion never faked for the camera.
 - [ ] Camera pinned (`fov = 50`), smooth `Easing.bezier` curves, `2.5d` locks yaw/pitch to 0, collision guard on.
 - [ ] New character/style/background/model saved into `src/library/`, not inlined.

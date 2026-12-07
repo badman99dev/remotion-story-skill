@@ -4,6 +4,7 @@ import {HeroCityTest} from './scenes/HeroCityTest';
 import {EngineTest} from './scenes/EngineTest';
 import {ValleyTest} from './scenes/ValleyTest';
 import {Valley45} from './scenes/Valley45';
+import {WalkPhysicsTest} from './scenes/WalkPhysicsTest';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -47,6 +48,15 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="WalkPhysicsTest"
+        component={WalkPhysicsTest}
+        durationInFrames={120}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{showDebugHud: true}}
       />
     </>
   );
