@@ -1,5 +1,20 @@
-export {BaseHero, solveHeroRig, solveHeroArmIK, HERO_PELVIS_Y} from './characters/BaseHero';
+export {
+  BaseHero,
+  solveHeroRig,
+  solveHeroArmIK,
+  solveHeroArmIKL,
+  solveHeroArmIKFor,
+  heroHandWorld,
+  heroArmFK,
+  heroRightArmFK,
+  worldToHeroPelvis,
+  HERO_PELVIS_Y,
+  HERO_ARM,
+} from './characters/BaseHero';
 export type {CharacterProps, Pose, HeroRigResult, HeroArmIK} from './characters/BaseHero';
+
+export {BowRig, solveBowRig} from './props';
+export type {BowRigProps, BowSolveOptions, BowState, LocalSegment} from './props';
 
 export {STYLES, getStyle, AuraGlow} from './styles';
 export type {Style, AuraGlowProps} from './styles';
@@ -29,11 +44,12 @@ export type {BackgroundProps} from './backgrounds/NightCityBg';
 export {MountainValleyBg, MAIDAN_Z} from './backgrounds/MountainValleyBg';
 export type {MountainValleyBgProps} from './backgrounds/MountainValleyBg';
 
-export {CameraRig, Collider, colliderRegistry, guardCamera, formatGuardWarning, guardLog, GuardHud} from './camera';
+export {CameraRig, Collider, colliderRegistry, guardCamera, formatGuardWarning, guardLog, GuardHud, resolveCamera} from './camera';
 export type {
   CameraMode,
   CameraPreset,
   CameraRigProps,
+  ResolvedCamera,
   ColliderBox,
   ColliderProps,
   CameraHit,
@@ -54,6 +70,8 @@ export {
   radToDeg,
   emitPhysicsWarning,
   resetPhysicsWarningLog,
+  DetachableProp,
+  resolveDetachableProp,
 } from './physics';
 export type {
   Vec2,
@@ -68,4 +86,12 @@ export type {
   RigIKSolution,
   PendulumOptions,
   PendulumBake,
+  Vec3Tuple,
+  AttachSample,
+  AttachFn,
+  FlightFn,
+  DetachPhase,
+  DetachableState,
+  DetachableResolveOptions,
+  DetachablePropProps,
 } from './physics';

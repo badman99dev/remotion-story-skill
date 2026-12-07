@@ -5,7 +5,8 @@ description: >-
   3D model, or physics/IK work inside this Remotion project. The seven hard rules:
   (1) zero useFrame — frame-pure only; (2) zero Z-fighting 2.5D depth standard;
   (3) exact pivot rigging + parent-controlled child locks;
-  (4) deterministic baked Matter.js + two-bone IK reach/stretch guard;
+  (4) deterministic baked Matter.js + two-bone IK reach/stretch guard +
+  detachable props (<DetachableProp> world handoff / <BowRig> bowstring);
   (5) reusable src/library structure; (6) camera-last workflow;
   (7) frontal theater-stage lighting + anti-cardboard silhouette shadows. Load
   and follow this BEFORE writing or editing any animation code so every video
@@ -34,8 +35,9 @@ src/library/
   styles/         visual skins / art-styles    (Rule 5 — on top of a rig)
   backgrounds/    multi-layer Z-depth dioramas (Rule 5)
   models/         .glb/.gltf/.obj wrappers     (Rule 5)
+  props/          weapon/prop rigs (BowRig)    (Rule 4/5)
   camera/         <CameraRig> + Colliders      (Rule 6)
-  physics/        Matter.js bake + 2-bone IK   (Rule 4)
+  physics/        Matter.js bake + 2-bone IK + <DetachableProp> (Rule 4)
   lighting/       <StageLight> + shadows        (Rule 7)
 src/scenes/       scene assembly
 public/models/    3D assets served via staticFile()
@@ -56,6 +58,10 @@ public/models/    3D assets served via staticFile()
 | Thin "cardboard edge" shadow on a 2.5D plane | light comes from the side/top, so a flat plane casts a razor-thin wall shadow | **Rule 7** — clamp the key light to the frontal cone (−12°…+12° yaw, 10°…25° elevation, Z +10…+15) |
 | Flat cutout casts **no** shadow at all | a single-sided plane is culled in the shadow pass (default `shadowSide = BackSide`) | **Rule 7** — set `shadowSide={THREE.DoubleSide}` on every 2D caster |
 | Shadow is a plain **rectangle**, not the sprite outline | depth pass ignores the texture's alpha | **Rule 7** — `customDepthMaterial` = `MeshDepthMaterial` + `alphaTest: 0.5` |
+| Prop rides the hand forever / never flies | prop stays parented to the joint | **Rule 4** — `<DetachableProp releaseFrame flightFn>` world handoff |
+| Prop **pops** one frame at release | flight curve authored off a mismatched origin | **Rule 4** — `flightFn(0, launch)` is auto-shifted onto the launch transform (no pop) |
+| Bowstring never stretches into a V | string drawn as one rigid line | **Rule 4** — `<BowRig>` 3-pin string = 2 dynamic segments to the nockPin |
+| Bow **floats** / only one hand touches it | only one arm is IK-bound | **Rule 4** — bind BOTH hands: `gripWorld → ikTargetL` (hold) + `handWorld → ikTarget` (draw) |
 
 ---
 
@@ -211,6 +217,9 @@ chains above. Rules:
 
 - **6 pins per side pair, 12 pins total:** shoulder, elbow, wrist ×2 + hip,
   knee, ankle ×2. Every one must rotate **independently**.
+- **Both arms are independently IK-drivable:** `BaseHero` supports `armL` **and**
+  `armR` two-bone IK at once (`ikTarget` + `ikTargetL`), so one hand can hold a
+  weapon while the other draws/reaches (see Rule 4 world-coordinate handoff).
 - Each joint child group is at **`z = 0.05`** relative to its parent (zero
   Z-fighting; torso/limb planes ordered so nothing is coplanar).
 - **Mirror the local rotation by side:** for the right-side limb negate the
@@ -291,12 +300,13 @@ Never swing the limbs like a rope. A believable `walk` action needs:
 
 ---
 
-## Rule 4 — Deterministic Matter.js, Child Locks, Reach Guard & 2-Bone IK (`src/library/physics/`)
+## Rule 4 — Deterministic Matter.js, Child Locks, Reach Guard, 2-Bone IK & Detachable Props (`src/library/physics/`)
 
 `src/library/physics/` is the single math surface: `solveBoneChain` (Rule 3
 parent-controlled child locks), `solveTwoBoneIK` / `solveTwoBoneIKRig` (reach &
-stretch guard), `fabrik`, plus the Matter.js bake. All are **pure functions** —
-no engine is stepped at render time.
+stretch guard), `fabrik`, plus the Matter.js bake and `<DetachableProp>`
+(dynamic joint delinking). All are **pure functions** — no engine is stepped at
+render time.
 
 Multi-joint pendulums / chains / ropes use `matter-js` with **`frictionAir:
 0.0005`**, **constraint `damping: 0`** and an **initial displacement ≥ `35°`** so
@@ -386,9 +396,102 @@ const ik = solveTwoBoneIKRig({x: dx, y: dy}, upperLen, foreLen, {allowStretch: t
 const tip = fk2BoneRig(shoulder, ik.shoulderAngle, ik.elbowAngle, upperLen * ik.stretch, foreLen * ik.stretch);
 ```
 
-`BaseHero` exposes `solveHeroArmIK(pelvisTarget)` (target in **pelvis space**,
-`y = 0` at the pelvis — see `HERO_PELVIS_Y`) and feeds the result through
-`solveBoneChain` so the IK elbow is still clamped to `[0°, 145°]`.
+`BaseHero` exposes **independent two-bone IK for BOTH arms** (target in **pelvis
+space**, `y = 0` at the pelvis — see `HERO_PELVIS_Y`), each fed through
+`solveBoneChain` so the IK elbow is still clamped to `[0°, 145°]`:
+
+| Helper | Arm | Notes |
+| --- | --- | --- |
+| `solveHeroArmIK(t)` | right (`armR`) | one arm |
+| `solveHeroArmIKL(t)` | left (`armL`) | independent — mirrors on `side = -1` |
+| `solveHeroArmIKFor(t, side)` | either | shared core (`side = +1/-1`) |
+
+`<BaseHero ikTarget ikTargetL ikAllowStretch ikAllowStretchL>` drives them from
+props, and `heroHandWorld(frame, position, facing, {side, point, …})` +
+`worldToHeroPelvis()` convert a world hand point either way — so a character can
+hold a weapon with **one** hand and reach/draw with the **other** in the same
+frame (world-coordinate handoff, Rule 4).
+
+### Dynamic Joint Delinking — `<DetachableProp>` (World-Coordinate Handoff)
+
+A prop (chakra, arrow, sword, ball) rides a moving joint until `releaseFrame`,
+then **delinks** and keeps flying in **WORLD space** on its own path — with
+**zero frame jump** at the seam. `src/library/physics/DetachableProp.tsx`:
+
+| Prop | Meaning |
+| --- | --- |
+| `attachTo(frame?)` | pure world transform of the joint; pass a frame so the launch sample (taken at `releaseFrame`) is exact |
+| `releaseFrame` | frame the prop lets go |
+| `reattachFrame?` | frame it is caught / re-linked back onto the joint |
+| `flightFn(elapsed, launch)` | world trajectory after delink (`elapsed = 0` on the release frame) |
+| `children` | the prop art; `angle` = Z rotation in **radians** |
+
+**Seam guarantee:** the flight curve is shifted so `flightFn(0, launch)` lands
+exactly on the joint transform (position **and** angle) — if you author a
+mismatched launch, `resolveDetachableProp` auto-corrects it and logs
+`⚠️ Detachable Prop Warning: flightFn(0) did not start on the launch transform …`.
+Phases: `attached` → `flying` → (`reattached`).
+
+```tsx
+<DetachableProp
+  attachTo={(f) => ({
+    pos: heroHandWorld(f ?? frame, heroPos, 1, {action: 'idle'}),
+    angle: 0,
+  })}
+  releaseFrame={45}
+  flightFn={(elapsed, launch) => ({
+    pos: [launch[0] + 0.28 * elapsed, launch[1], launch[2]],
+    angle: elapsed * 0.9, // spin
+  })}
+>
+  <ChakraMesh />
+</DetachableProp>
+```
+
+`attachTo` / `flightFn` **must** be pure functions of their arguments (Rule 1):
+frames render in parallel workers, so the launch sample has to be identical
+everywhere. `heroHandWorld(frame, position, facing, opts)` (exported by
+`BaseHero`) gives a character's right-hand world point straight for `attachTo`.
+
+### 3-Pin Bowstring + Double Delink — `<BowRig>` (`src/library/props/`)
+
+`<BowRig>` = **2 fixed tip pins** (`topTip`, `bottomTip`) + **1 movable
+`nockPin`**. The string is **2 dynamic segments** (`topTip → nock` and
+`bottomTip → nock`) so pulling the nock back stretches it into a `<` **V**.
+At `releaseFrame` a **DOUBLE DELINK** fires:
+
+1. the **arrow** delinks off the nockPin (via `<DetachableProp>`) and flies to `target`;
+2. the **draw hand** — the character's right arm, bound by the scene from
+   `solveBowRig(…).handWorld` → `worldToHeroPelvis()` → `BaseHero` `ikTarget` —
+   releases and **recoils** off the string (two-bone IK reach guard);
+3. the **grip hand** — the character's left arm, bound from
+   `solveBowRig(…).gripWorld` → `worldToHeroPelvis()` → `BaseHero` `ikTargetL` —
+   **keeps holding the bow** through release, so the bow rides the hand instead
+   of floating (dual independent arm IK).
+
+After release the nockPin rings with a damped sine **twang**
+`sin(t·45)·exp(−t·8)` (`t` in seconds) so the string visibly vibrates.
+
+`solveBowRig({frame, fps, position, releaseFrame, …})` is a pure per-frame
+solver returning `{draw, released, twang, nockWorld, upperString, lowerString,
+handWorld, gripWorld, recoil}`:
+
+```tsx
+const bow = solveBowRig({frame, fps, position: BOW_POS, releaseFrame: 60, drawStartFrame: 20});
+const ikTarget = worldToHeroPelvis(bow.handWorld, HERO_A_POS, 1);   // RIGHT hand draws the nock
+const ikTargetL = worldToHeroPelvis(bow.gripWorld, HERO_A_POS, 1);  // LEFT hand holds the grip
+<BaseHero
+  position={HERO_A_POS}
+  action="idle"
+  ikTarget={ikTarget} ikAllowStretch
+  ikTargetL={ikTargetL} ikAllowStretchL
+/>
+<BowRig position={BOW_POS} releaseFrame={60} target={[6, 0.95, 0.3]} arrowSpeed={0.28} />
+```
+
+**Hand ownership (Rule 5):** the hands belong to `characters/` — `BowRig` only
+exposes `handWorld` (draw) + `gripWorld` (hold); the scene binds them to
+`BaseHero`'s `ikTarget` (right) and `ikTargetL` (left).
 
 **Warning plumbing (Rule 1-safe).** `emitPhysicsWarning` prints each unique
 message once with `console.warn` and every solve also **returns** its warnings,
@@ -404,12 +507,13 @@ must render those warnings on screen (see `<PhysicsHud>` in
 
 | Folder | Contents | Standard props |
 | --- | --- | --- |
-| `characters/` | rigged characters (**skeleton/rig only**) | `{position, scale, action, expression, facing, heldItem, ikTarget?}` |
+| `characters/` | rigged characters (**skeleton/rig only**) | `{position, scale, action, expression, facing, heldItem, ikTarget?, ikTargetL?}` |
 | `styles/` | **visual skins / art-styles** applied on top of a rig | `{skin, palette, outline?}` |
 | `backgrounds/` | multi-layer Z-depth dioramas | `{timeOfDay?, variant?, z?}` |
 | `models/` | `.glb`/`.gltf`/`.obj` wrappers via `staticFile()` | same as `characters` |
 | `camera/` | `<CameraRig mode? preset? enableCollisionGuard?>` | `{mode, preset, zoom, lookY, panX, orbit}` |
-| `physics/` | Matter bake + child locks + two-bone IK reach guard + FABRIK | pure functions |
+| `props/` | weapon/prop rigs (`<BowRig>`) | `{position, scale, facing, releaseFrame, target}` |
+| `physics/` | Matter bake + child locks + two-bone IK reach guard + FABRIK + `<DetachableProp>` | pure functions |
 
 **Rigging vs styling are separate.** `characters/` owns the pin skeleton and
 animation (Rule 3); `styles/` owns palettes, outlines and skin art. A skin
@@ -633,6 +737,7 @@ color on purpose) but **still cast shadows** once `castShadow` +
 - [ ] `walk` uses pelvis bounce + lateral weight shift + heel→toe roll + opposite arm/leg counter-swing (no rope swing).
 - [ ] Matter.js **baked** (`frictionAir 0.0005`, `damping: 0`, `gravity: 0.1`, sub-steps ≤ `16.67 ms`), sampled by frame; IK is pure math.
 - [ ] IK uses the reach guard: straight-lock or ≤ `1.15×` stretch; `⚠️ Bone Reach Warning` / `⚠️ Child Rotation Lock Warning` cleaned up before the final render.
+- [ ] Throwable props use `<DetachableProp>` (`attachTo`/`flightFn` pure) and delink at `releaseFrame` with no launch pop; `BowRig` string = 2 dynamic segments to the nockPin with a `sin(t·45)·exp(−t·8)` twang.
 - [ ] Debug overlay is behind a `showDebugHud` prop (default **false**); the final render has no HUD.
 - [ ] Scene split into `<WorldStage />` (no camera code) + `<CameraDirector />`; character motion never faked for the camera.
 - [ ] Camera pinned (`fov = 50`), smooth `Easing.bezier` curves, `2.5d` locks yaw/pitch to 0, collision guard on.

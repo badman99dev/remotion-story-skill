@@ -544,6 +544,21 @@ export function samplePendulum(bake: PendulumBake, frame: number): number[] {
   return bake.traj[i];
 }
 
+export {
+  DetachableProp,
+  resolveDetachableProp,
+} from './DetachableProp';
+export type {
+  Vec3Tuple,
+  AttachSample,
+  AttachFn,
+  FlightFn,
+  DetachPhase,
+  DetachableState,
+  DetachableResolveOptions,
+  DetachablePropProps,
+} from './DetachableProp';
+
 export default {
   solveBoneChain,
   solveTwoBoneIK,

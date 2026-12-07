@@ -6,6 +6,7 @@ import {ValleyTest} from './scenes/ValleyTest';
 import {Valley45} from './scenes/Valley45';
 import {WalkPhysicsTest} from './scenes/WalkPhysicsTest';
 import {StageLightTest} from './scenes/StageLightTest';
+import {WeaponDelinkTest} from './scenes/WeaponDelinkTest';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -67,6 +68,15 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{showDebugHud: true}}
+      />
+      <Composition
+        id="WeaponDelinkTest"
+        component={WeaponDelinkTest}
+        durationInFrames={150}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{showDebugHud: false}}
       />
     </>
   );

@@ -45,8 +45,14 @@ model, scene, or physics/IK work, you MUST:
    stretch ≤ `1.15×`, always logging
    `⚠️ Bone Reach Warning: Target exceeds pin distance`. Warnings are returned
    from the solvers too (browser console is not forwarded to the CLI) — show
-   them behind a `showDebugHud` prop, default `false`. All live in
-   `src/library/physics/`.
+   them behind a `showDebugHud` prop, default `false`. Throwable props use
+   **`<DetachableProp>`** (world-coordinate handoff: rides the joint until
+   `releaseFrame`, then flies `flightFn` with a zero-pop seam; optional
+   `reattachFrame`), and **`<BowRig>`** (`src/library/props/`) = 2 fixed tip
+   pins + 1 movable nock pin → a `<`-shaped 2-segment string, an arrow + draw-hand
+   **double delink**, and a `sin(t·45)·exp(−t·8)` string twang. `BaseHero` drives
+   **both arms independently** (`ikTarget`/`armR` draw + `ikTargetL`/`armL` grip)
+   so a held bow rides the hand. All live in `src/library/physics/` (+ `props/`).
 5. **Reusable library.** Art lives in `src/library/{characters,styles,backgrounds,models,camera,physics}/`,
    never inline in a scene. `characters/` = skeleton/rig only; `styles/` = visual
    skins/art-styles on top of a rig.
@@ -85,8 +91,9 @@ src/library/characters/   # reusable rigged characters (skeleton only)
 src/library/styles/       # visual skins / art-styles on top of a rig
 src/library/backgrounds/  # multi-layer Z-depth dioramas
 src/library/models/       # 3D (.glb/.gltf/.obj+.mtl) wrappers
+src/library/props/        # weapon/prop rigs (<BowRig>)
 src/library/camera/       # CameraRig + Colliders (collision guard)
-src/library/physics/      # Matter.js bake, child locks, IK reach guard, FABRIK
+src/library/physics/      # Matter.js bake, child locks, IK reach guard, FABRIK, <DetachableProp>
 src/library/lighting/     # <StageLight> frontal cone + silhouette/contact shadows
 src/scenes/               # <WorldStage/> + <CameraDirector/>
 public/models/            # 3D assets served via staticFile()

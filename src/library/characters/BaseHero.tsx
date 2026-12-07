@@ -38,6 +38,10 @@ export interface CharacterProps {
   ikTarget?: [number, number];
   /** Allow subtle 1.15× stretch when the IK target is out of reach. */
   ikAllowStretch?: boolean;
+  /** Optional LEFT-hand IK target in pelvis space (see solveHeroArmIKL). */
+  ikTargetL?: [number, number];
+  /** Allow subtle 1.15× stretch for the left-arm IK. */
+  ikAllowStretchL?: boolean;
   /** Cast theater shadows (Rule 7 — requires <ThreeCanvas shadows>). */
   castShadow?: boolean;
 }
@@ -176,6 +180,8 @@ export interface Pose {
   elbowDegR: number;
   /** Right-arm bone stretch from the IK reach guard (1 = none). */
   stretchR: number;
+  /** Left-arm bone stretch from the IK reach guard (1 = none). */
+  stretchL: number;
 }
 
 export interface HeroRigResult {
@@ -267,6 +273,8 @@ export const solveHeroRig = (
   frame: number,
   ikTarget?: [number, number],
   ikAllowStretch = false,
+  ikTargetL?: [number, number],
+  ikAllowStretchL = false,
 ): HeroRigResult => {
   const warnings: string[] = [];
   const act = action ?? 'idle';
@@ -327,6 +335,12 @@ export const solveHeroRig = (
   const armL = solveArm('L', rawArmL, warnings);
   const armR = solveArm('R', rawArmR, warnings);
 
+  let shL = armL.sh;
+  let elL = armL.el;
+  let wrL = armL.wr;
+  let elbowDegL = armL.elbowDeg;
+  let stretchL = 1;
+
   let shR = armR.sh;
   let elR = armR.el;
   let wrR = armR.wr;
@@ -343,6 +357,16 @@ export const solveHeroRig = (
     stretchR = ik.stretch;
   }
 
+  if (ikTargetL) {
+    const ik = solveHeroArmIKL(ikTargetL, {allowStretch: ikAllowStretchL});
+    warnings.push(...ik.warnings);
+    shL = ik.shoulderRad;
+    elL = ik.elbowRad;
+    wrL = ik.wristRad;
+    elbowDegL = ik.elbowDeg;
+    stretchL = ik.stretch;
+  }
+
   const bob =
     act === 'walk' ? -0.055 * (1 - Math.abs(c)) : act === 'wave' ? 0.02 * Math.sin(ph) : 0.02 * Math.sin(ph);
   const swayX = act === 'walk' ? 0.07 * c : 0;
@@ -353,7 +377,7 @@ export const solveHeroRig = (
     pose: {
       hipL: L.hip, kneeL: L.knee, ankleL: L.ankle,
       hipR: R.hip, kneeR: R.knee, ankleR: R.ankle,
-      shL: armL.sh, elL: armL.el, wrL: armL.wr,
+      shL, elL, wrL,
       shR, elR, wrR,
       bob,
       swayX,
@@ -363,9 +387,10 @@ export const solveHeroRig = (
       stanceR: R.stance,
       footWorldL: L.footWorldDeg,
       footWorldR: R.footWorldDeg,
-      elbowDegL: armL.elbowDeg,
+      elbowDegL,
       elbowDegR,
       stretchR,
+      stretchL,
     },
     warnings,
   };
@@ -384,38 +409,137 @@ export interface HeroArmIK {
 }
 
 /**
- * Right-arm IK toward `target` (pelvis-space, y up). The arm is 1.05 units
- * long; targets beyond that straight-lock (default) or stretch up to 1.15×.
+ * Two-bone IK for either arm toward `target` (pelvis-space, y up). The arm is
+ * 1.05 units long; targets beyond that straight-lock (default) or stretch up to
+ * 1.15×. `side = +1` = right arm (`armR`), `-1` = left arm (`armL`).
  */
-export const solveHeroArmIK = (
+export const solveHeroArmIKFor = (
   target: [number, number],
+  side: 1 | -1,
   opts: {allowStretch?: boolean} = {},
 ): HeroArmIK => {
   const warnings: string[] = [];
+  const suffix = side > 0 ? 'R' : 'L';
   const ik = solveTwoBoneIKRig(
-    {x: target[0] - SHOULDER[0], y: target[1] - SHOULDER[1]},
+    {x: target[0] - side * SHOULDER[0], y: target[1] - SHOULDER[1]},
     UPPER_LEN,
     FORE_LEN,
-    {allowStretch: opts.allowStretch ?? false, label: 'armR'},
+    {allowStretch: opts.allowStretch ?? false, label: `arm${suffix}`},
   );
   warnings.push(...ik.warnings);
 
   const chain = solveBoneChain([
-    {name: 'shoulderR', angleDeg: radToDeg(ik.shoulderAngle), childLock: SHOULDER_ELBOW_LOCK},
-    {name: 'elbowR', parent: 'shoulderR', angleDeg: radToDeg(ik.elbowAngle)},
+    {name: `shoulder${suffix}`, angleDeg: radToDeg(ik.shoulderAngle), childLock: SHOULDER_ELBOW_LOCK},
+    {name: `elbow${suffix}`, parent: `shoulder${suffix}`, angleDeg: radToDeg(ik.elbowAngle)},
   ]);
   warnings.push(...chain.warnings);
 
   return {
-    shoulderRad: degToRad(chain.world.shoulderR.localDeg),
-    elbowRad: degToRad(chain.world.elbowR.localDeg),
+    shoulderRad: degToRad(chain.world[`shoulder${suffix}`].localDeg),
+    elbowRad: degToRad(chain.world[`elbow${suffix}`].localDeg),
     wristRad: 0,
     stretch: ik.stretch,
-    elbowDeg: chain.world.elbowR.localDeg,
+    elbowDeg: chain.world[`elbow${suffix}`].localDeg,
     distance: ik.distance,
     warnings,
   };
 };
+
+/** Right-arm IK (`armR`). */
+export const solveHeroArmIK = (
+  target: [number, number],
+  opts: {allowStretch?: boolean} = {},
+): HeroArmIK => solveHeroArmIKFor(target, 1, opts);
+
+/** Left-arm IK (`armL`) — independent from the right arm (dual handoff). */
+export const solveHeroArmIKL = (
+  target: [number, number],
+  opts: {allowStretch?: boolean} = {},
+): HeroArmIK => solveHeroArmIKFor(target, -1, opts);
+
+/* --------------------------- hand → world handoff ------------------------- */
+
+export const HERO_ARM = {
+  upperLen: UPPER_LEN,
+  foreLen: FORE_LEN,
+  handLen: HAND_LEN,
+  shoulder: SHOULDER,
+} as const;
+
+/** FK of an arm's wrist (or grip) point in HERO-GROUP space. */
+export const heroArmFK = (
+  pose: Pose,
+  side: 1 | -1 = 1,
+  point: 'wrist' | 'grip' = 'wrist',
+): [number, number] => {
+  let x = pose.swayX + side * SHOULDER[0];
+  let y = pose.bob - PELVIS_Y + SHOULDER[1];
+  const sh = side > 0 ? pose.shR : pose.shL;
+  const el = side > 0 ? pose.elR : pose.elL;
+  const wr = side > 0 ? pose.wrR : pose.wrL;
+  const step = (angle: number, len: number) => {
+    x += Math.sin(angle) * len;
+    y += -Math.cos(angle) * len;
+  };
+  step(sh, UPPER_LEN);
+  const a2 = sh + el;
+  step(a2, FORE_LEN);
+  if (point === 'grip') step(a2 + wr, HAND_LEN + 0.12);
+  return [x, y];
+};
+
+/** FK of the right arm's wrist (or grip) point in HERO-GROUP space. */
+export const heroRightArmFK = (
+  pose: Pose,
+  point: 'wrist' | 'grip' = 'wrist',
+): [number, number] => heroArmFK(pose, 1, point);
+
+/**
+ * World position of a hand for a given frame — feed straight into a
+ * <DetachableProp> `attachTo` or a two-bone IK target (Rule 4 handoff).
+ * `side = +1` right hand, `-1` left hand.
+ */
+export function heroHandWorld(
+  frame: number,
+  position: [number, number, number],
+  facing: 1 | -1,
+  opts: {
+    action?: CharacterProps['action'];
+    ikTarget?: [number, number];
+    ikAllowStretch?: boolean;
+    ikTargetL?: [number, number];
+    ikAllowStretchL?: boolean;
+    side?: 1 | -1;
+    point?: 'wrist' | 'grip';
+    scale?: number;
+  } = {},
+): [number, number, number] {
+  const {pose} = solveHeroRig(
+    opts.action,
+    frame,
+    opts.ikTarget,
+    opts.ikAllowStretch,
+    opts.ikTargetL,
+    opts.ikAllowStretchL,
+  );
+  const [x, y] = heroArmFK(pose, opts.side ?? 1, opts.point ?? 'wrist');
+  const scale = opts.scale ?? 1;
+  const z = opts.point === 'grip' ? 0.26 : 0.2;
+  return [position[0] + facing * scale * x, position[1] + scale * y, position[2] + scale * z];
+}
+
+/** Convert a WORLD point into `BaseHero`'s pelvis-space `ikTarget`. */
+export function worldToHeroPelvis(
+  world: [number, number, number],
+  position: [number, number, number],
+  facing: 1 | -1,
+  scale = 1,
+): [number, number] {
+  return [
+    ((world[0] - position[0]) / scale) * facing,
+    (world[1] - position[1]) / scale + PELVIS_Y,
+  ];
+}
 
 /* -------------------------------- component ------------------------------- */
 
@@ -429,10 +553,12 @@ export const BaseHero: React.FC<CharacterProps> = ({
   showPins = false,
   ikTarget,
   ikAllowStretch = false,
+  ikTargetL,
+  ikAllowStretchL = false,
   castShadow = false,
 }) => {
   const frame = useCurrentFrame();
-  const rig = solveHeroRig(action, frame, ikTarget, ikAllowStretch);
+  const rig = solveHeroRig(action, frame, ikTarget, ikAllowStretch, ikTargetL, ikAllowStretchL);
   const p = rig.pose;
 
   const mouthRot = expression === 'happy' ? -0.35 : expression === 'sad' ? 0.35 : 0;
@@ -494,7 +620,15 @@ export const BaseHero: React.FC<CharacterProps> = ({
             {showPins && <Pin />}
           </group>
 
-          <Arm side={-1} shoulder={p.shL} elbow={p.elL} wrist={p.wrL} showPins={showPins} castShadow={castShadow} />
+          <Arm
+            side={-1}
+            shoulder={p.shL}
+            elbow={p.elL}
+            wrist={p.wrL}
+            stretch={p.stretchL}
+            showPins={showPins}
+            castShadow={castShadow}
+          />
           <Arm
             side={1}
             shoulder={p.shR}

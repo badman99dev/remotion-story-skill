@@ -1,5 +1,5 @@
-export {CameraRig} from './CameraRig';
-export type {CameraMode, CameraPreset, CameraRigProps} from './CameraRig';
+export {CameraRig, resolveCamera} from './CameraRig';
+export type {CameraMode, CameraPreset, CameraRigProps, ResolvedCamera} from './CameraRig';
 export {Collider, colliderRegistry} from './colliders';
 export type {ColliderBox, ColliderProps} from './colliders';
 export {guardCamera, formatGuardWarning, guardLog} from './collision';
