@@ -32,12 +32,13 @@ and backgrounds are designed from the brief by following
 
 ## Premade SVG characters
 
-Ready-made characters (SVG parts, one zip per character) live in
-https://github.com/badman99dev/Remotion-story-charchter (Arjuna, Lion, Lord Shiva…
-the repo can grow, so list its zips each time). **Before using any of them,
-open that character's zip and read its `AGENT.md` fully.** Each zip can be
-structured differently, and its `AGENT.md` tells you how to use that character.
-Check here first when the brief fits; otherwise design a new character as usual.
+Ready-made characters (SVG parts, one zip per character, grouped in folders like
+`mythology-charchter/`) live in https://github.com/badman99dev/Remotion-story-assets
+(the repo keeps growing, so list its folders and zips each time). **Before using
+any of them, open that character's zip and read its `AGENT.md` fully.** Each zip
+can be structured differently, and its `AGENT.md` tells you how to use that
+character. Check here first when the brief fits; otherwise design a new character
+as usual.
 
 ## How to use the reference material (read this)
 
