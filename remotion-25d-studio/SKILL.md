@@ -11,7 +11,9 @@ description: >-
   animation code, even if the user only says "make a video" or "animate this".
 ---
 
-# Remotion 2.5D Studio
+# Remotion 2.5D & 3D Studio
+
+> Works in **both 2.5D and full 3D**: swap flat plane characters/objects for true 3D characters & 3D models whenever the story needs 3D, while keeping the **exact same camera rules** and **never leaving the background empty**.
 
 > Hinglish: engine ready hai (math, camera, light). Art tum har story ke liye
 > brief se banao — kisi purane character/background ko copy mat karo.
@@ -87,7 +89,7 @@ Details and gates in `references/workflow.md`. Short form:
 2. **Setup check.** `references/project-setup.md`, then
    `scripts/install-engine.sh <project> --templates`.
 3. **Inventory `src/library/`.** Reuse what fits; list what's missing.
-4. **Build & verify missing art** (characters first, then backgrounds, props) following
+4. **Build & verify missing art & complex 3D models** (high-craft 3D models for main objects/characters → screenshot from multiple angles → inspect & fix until clean) — (characters first, then backgrounds, props) following
    the reference files. **Take screenshots of every assembled character (especially hard poses/movements), inspect them, and loop-fix any gaps or arrangement issues until clean** before using it in a scene.
 5. **Audio → timeline.** TTS per line, `scripts/audio-durations.sh`,
    `buildTimeline()` — see `references/audio-timeline.md`.

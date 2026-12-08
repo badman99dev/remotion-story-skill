@@ -1,4 +1,6 @@
-# Rule 6 — Stage first, camera last
+# Rule 6 — Stage first, camera last (2.5D & 3D)
+
+> Camera rules stay the **same across both 2.5D and full 3D** scenes (only `mode` switches between `'2.5d'` and `'3d'`).
 
 **Why:** if you bend character motion to suit a camera angle, acting bugs hide
 until the camera changes. The cast acts in its world; the camera only records.

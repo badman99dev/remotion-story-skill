@@ -75,3 +75,9 @@ When an object is awkward as a flat 2D plane or characters interact between fron
 1. **Build the prop in true 3D** (`src/library/props/<Name>3D.tsx`) using 3D primitives (`boxGeometry`, `cylinderGeometry`, `coneGeometry`) with `castShadow` and `receiveShadow` so it reads from any camera angle.
 2. **Sandwich 2.5D characters in Z:** Keep at least `0.05` clearance around the character's Z plane — e.g. 3D chair (`z = -0.88`) → 2.5D officer (`z = -0.36`) → 3D desk (`z = +0.25`) → 2.5D citizen (`z = +0.92`).
 3. **Blend with 2D backdrops:** Keep walls, notice boards, skylines, and mountains as upright 2D cardboard planes behind the stage (`z = -3.2..-14.5`).
+
+## Full 3D Mode + Complex 3D Model Verification Loop
+This skill works seamlessly in **both 2.5D and full 3D**:
+- **3D Characters & 3D Objects:** Whenever a scene calls for full 3D, use true 3D character rigs and rich multi-part 3D objects (`src/library/models/` or `src/library/props/`) instead of flat 2D planes — while keeping the **same camera rules** (`WorldStage` first, `CameraDirector` last, collision guard) and **never leaving the background empty** (always fill sky with sun/moon & clouds and full horizon with mountains/buildings/trees).
+- **High-Craft Main 3D Objects:** Main hero objects (vehicles, furniture, architecture, props) must be detailed multi-part 3D assemblies, not single bare boxes.
+- **Screenshot → Inspect → Fix Loop (Mandatory for Complex 3D Models):** After building any complex 3D model, render screenshots from key angles (front, 3/4, side) with `scripts/stills.sh` / `npx remotion still`, inspect them visually, and **iterate (fix geometry, alignment, materials, lighting) and re-screenshot until it looks right** before placing it in a scene.

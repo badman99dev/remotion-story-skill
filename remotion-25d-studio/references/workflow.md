@@ -21,7 +21,7 @@ or add to the to-build list. Reuse only when it truly fits the brief.
 Characters → `character-design.md`; backgrounds → `diorama-depth.md`; props →
 `physics-ik.md`. Look at each piece alone in a still. Save into `src/library/`
 (never inline art in a scene).
-**Gate:** every assembled character passes the screenshot verification loop (including hard/extreme poses & movements — inspect stills, fix any gap/misalignment, and re-verify until clean) and each background/prop has a verified still.
+**Gate:** every assembled character passes the screenshot verification loop (including hard/extreme poses & movements — inspect stills, fix any gap/misalignment, and re-verify until clean) and every background, prop, and **complex 3D model** has multi-angle verified stills (fix & re-screenshot until clean).
 
 ## 4. Audio and timeline (if dialogue)
 `audio-timeline.md`. **Gate:** `durations.json` + `buildTimeline()` give `totalFrames`.
