@@ -40,6 +40,12 @@ can be structured differently, and its `AGENT.md` tells you how to use that
 character. Check here first when the brief fits; otherwise design a new character
 as usual.
 
+Tips:
+- Modifying premade assets' colors to suit the story (time of day, mood, setting)
+  is best, so they match the story's look instead of staying in default colors.
+- You can modify one character to use it as a different character (change colors,
+  clothes, hair, accessories, proportions as needed), so the cast stays varied.
+
 ## How to use the reference material (read this)
 
 - Examples in the references show a **pattern with placeholder numbers**. Never
