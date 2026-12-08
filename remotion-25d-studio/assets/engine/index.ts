@@ -4,7 +4,7 @@
  * own src/library/, built per story (see references/character-design.md).
  */
 export * from './physics';
-export {CameraRig, Collider, colliderRegistry, guardCamera, formatGuardWarning, guardLog, GuardHud, resolveCamera} from './camera';
+export {CameraRig, Collider, colliderRegistry, guardCamera, formatGuardWarning, GuardHud, resolveCamera} from './camera';
 export {
   StageLight, ContactShadow, resolveStageLight, stageLightPosition,
   makeSilhouetteDepthMaterial, useSilhouetteDepthMaterial, resetLightWarningLog,

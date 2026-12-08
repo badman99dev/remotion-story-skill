@@ -6,7 +6,8 @@ import {ColliderBox} from './colliders';
  *  - a 0.8-unit clearance sphere around the camera is approximated by
  *    expanding each collider box;
  *  - if the camera is inside, clamp it out to the nearest box face;
- *  - also sample the look-ray and report any box it passes through.
+ *  - also test the look-ray (exact ray/box intersection) and report any
+ *    blocksLook box it passes through before reaching the target.
  */
 
 export interface CameraHit {
@@ -24,7 +25,6 @@ export function guardCamera(
   target: THREE.Vector3,
   boxes: ColliderBox[],
   clearance = 0.8,
-  lookSamples = 12,
 ): GuardResult {
   const out = position.clone();
   const hits: CameraHit[] = [];
@@ -48,17 +48,22 @@ export function guardCamera(
     else out.z = dz >= 0 ? b.max.z : b.min.z;
   }
 
-  // look-ray sampling from the (clamped) camera position — only for boxes
-  // flagged blocksLook (near walls), so big backdrops don't spam warnings
+  // look-ray: exact segment-vs-box test (no sampling, so thin walls can't be
+  // skipped) — only for boxes flagged blocksLook (near walls), so big
+  // backdrops don't spam warnings
   const dir = target.clone().sub(out);
-  for (const {name, box, blocksLook} of boxes) {
-    if (!blocksLook) continue;
-    for (let i = 1; i <= lookSamples; i++) {
-      const sample = out.clone().addScaledVector(dir, i / (lookSamples + 1));
-      if (box.containsPoint(sample)) {
+  const len = dir.length();
+  if (len > 1e-6) {
+    const ray = new THREE.Ray(out.clone(), dir.divideScalar(len));
+    const hitPoint = new THREE.Vector3();
+    for (const {name, box, blocksLook} of boxes) {
+      if (!blocksLook) continue;
+      if (box.containsPoint(out)) {
         hits.push({name, kind: 'look'});
-        break;
+        continue;
       }
+      const p = ray.intersectBox(box, hitPoint);
+      if (p && out.distanceTo(p) <= len) hits.push({name, kind: 'look'});
     }
   }
 
@@ -70,10 +75,3 @@ export function formatGuardWarning(frame: number, hit: CameraHit): string {
     ? `[CameraGuard] frame ${frame}: camera clipped into "${hit.name}" → clamped to safe boundary`
     : `[CameraGuard] frame ${frame}: look-ray passes through "${hit.name}"`;
 }
-
-/**
- * Per-frame log of guard events. CameraRig clears it at the start of each frame
- * render and pushes messages; <GuardHud> (an HTML overlay) prints them on the
- * frame, so clipping is visible in the render itself, not just in console.
- */
-export const guardLog: string[] = [];

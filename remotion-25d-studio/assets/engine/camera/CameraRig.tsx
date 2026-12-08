@@ -3,7 +3,7 @@ import {useThree} from '@react-three/fiber';
 import {Easing, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import {ColliderBox, colliderRegistry} from './colliders';
-import {formatGuardWarning, guardCamera, guardLog} from './collision';
+import {formatGuardWarning, guardCamera} from './collision';
 
 /**
  * CameraRig — Rule 6 (stage-first, camera-last / recording pass).
@@ -42,6 +42,12 @@ export interface CameraRigProps {
   orbitTarget?: [number, number, number];
   /** 3d only: camera elevation above the horizon in degrees (e.g. 45 = look down). */
   elevationDeg?: number;
+  /**
+   * Where the [from, mid, to] keyframes sit, as fractions of the shot length.
+   * Default [0, 0.3, 1] = hold ~30% then move. e.g. [0, 0.6, 1] = longer hold,
+   * [0, 0.1, 1] = move almost immediately.
+   */
+  keyframeRatios?: [number, number, number];
   enableCollisionGuard?: boolean;
   /** Safety clearance sphere radius (default 0.8). */
   clearance?: number;
@@ -74,9 +80,15 @@ export function resolveCamera(
     orbit = [0, Math.PI * 0.5],
     orbitTarget = [0, 0, 0],
     elevationDeg,
+    keyframeRatios = [0, 0.3, 1],
   } = props;
 
-  const keys: [number, number, number] = [0, Math.round(durationInFrames * 0.3), Math.max(1, durationInFrames - 1)];
+  const [r0, r1, r2] = keyframeRatios;
+  // strictly increasing keys (Remotion's interpolate requires it), even for very short shots
+  const k0 = Math.max(0, Math.round(durationInFrames * r0));
+  const k1 = Math.max(k0 + 1, Math.round(durationInFrames * r1));
+  const k2 = Math.max(k1 + 1, r2 >= 1 ? durationInFrames - 1 : Math.round(durationInFrames * r2));
+  const keys: [number, number, number] = [k0, k1, k2];
   const e = {...CLAMP, easing: EASE};
 
   const zBase = interpolate(frame, keys, zoom, e);
@@ -133,8 +145,6 @@ export const CameraRig: React.FC<CameraRigProps> = (props) => {
   const {durationInFrames} = useVideoConfig();
   const {camera} = useThree();
 
-  guardLog.length = 0; // fresh per frame render
-
   const {position, lookPoint, fov, mode} = resolveCamera(frame, durationInFrames, props);
 
   const cam = camera as THREE.PerspectiveCamera;
@@ -158,9 +168,7 @@ export const CameraRig: React.FC<CameraRigProps> = (props) => {
         const sig = `${hit.kind}:${hit.name}`;
         if (seen.has(sig)) continue;
         seen.add(sig);
-        const msg = formatGuardWarning(frame, hit);
-        guardLog.push(msg);
-        console.warn(msg);
+        console.warn(formatGuardWarning(frame, hit));
       }
     }
   }

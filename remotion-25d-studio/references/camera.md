@@ -23,6 +23,7 @@ interface CameraRigProps {
   lookY?: [number, number, number];     // crane / tilt
   panX?: [number, number, number];      // lateral slide
   orbit?: [number, number];             // yaw start→end (3d only)
+  keyframeRatios?: [number, number, number]; // where from/mid/to sit in the shot; default [0, 0.3, 1]
   enableCollisionGuard?: boolean;       // default false — turn on
   clearance?: number;                   // default 0.8
 }
@@ -31,14 +32,27 @@ interface CameraRigProps {
 - **`2.5d` locks yaw/pitch to 0** — flat planes stay flat. Only X (pan), Y (crane) and Z (dolly) move. Use `3d` only when the scene is truly 3D.
 - Choose moves from **story intent** (push in on a realization, pan to follow a walk, hold on a wide for scale), not to show off presets.
 
+## Shot timing
+`CameraRig` times its keyframes against `useVideoConfig().durationInFrames`.
+Inside a `<Sequence durationInFrames={N}>` Remotion reports **N** (the
+Sequence's length), and `useCurrentFrame()` is local to it, so wrap each shot in
+a Sequence with an explicit `durationInFrames`. Without one, the duration is
+"everything left in the composition", and the move stretches over the wrong length.
+Tune the hold-then-move rhythm per shot with `keyframeRatios`.
+
 ## Collision guard
 Solid environment registers a box: `<Collider name="Pahad2" box={new THREE.Box3(...)} />`.
 Each frame, a camera inside any box expanded by `clearance` is clamped to the
 nearest safe face and warns:
 `[CameraGuard] frame 42: camera clipped into "Pahad2" → clamped to safe boundary`.
 Fix the **path** before the final render; clamping is a safety net, not a plan.
-`<GuardHud>` (HTML overlay outside the canvas) can display the warnings in
-debug stills/preview.
+The look-ray test is an exact ray/box intersection (thin walls can't slip
+through) and only applies to colliders marked `blocksLook`.
+
+`<GuardHud camera={sameProps} />` (HTML overlay, placed after `<ThreeCanvas>`)
+recomputes the same camera with the pure `resolveCamera()` + `guardCamera()` and
+prints warnings in debug stills. Put the `<Collider>` elements **outside** the
+canvas (they're invisible) so the registry is filled before the HUD renders.
 
 ## Gotcha: field of view
 `<ThreeCanvas>` (react-three-fiber) defaults to `fov = 75`. `CameraRig` pins
