@@ -24,3 +24,5 @@ Use this style whenever the user wants a **3D technical / product / mechanism ex
 ## Reference Demo Files (`demo/`)
 - `demo/PhoneCharging3D.tsx` — 4-layer explodable 3D smartphone, electric wall board + charger, 3D data cable with animated green current pulses, studio room background, and `PartCallout3D` sequential typing labels.
 - `demo/PhoneExplainDemoScene.tsx` — 285-frame (`9.5s @ 30fps`) `WorldStage` + `CameraDirector` orchestrating X-ray reveal, unplugging, floating dismantle, sequential typing callouts, reassembly, and charger re-plug.
+- `demo/StarliteLauncher3D.tsx` — 4-stage explodable 3D satellite launcher, internal X-ray fuel/oxidizer tanks (`LOX` + `RP-1`), gantry tower, ascent sky/clouds/fog layers, and ignition fire & smoke.
+- `demo/StarliteLauncherScene.tsx` — 840-frame (`28s @ 30fps`, `1920×1080`) multi-beat showcase: per-part forward-left close-up with red highlight blink + right-side typing physics formula HUD, X-ray fuel zoom, thruster ignition, cloud/fog ascent, Stage 1 separation, fairing jettison, and satellite deployment.
