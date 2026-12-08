@@ -1,0 +1,115 @@
+# Rule 3 — Designing and rigging a character (from the brief, not from a template)
+
+The engine gives you the mechanics (`solveBoneChain`, IK, child locks). **It does
+not give you a character.** Each character is designed for the story, then
+rigged with the pattern below. If `src/library/characters/` already has a
+character that fits the brief, reuse it. If you need a *new* one, design it —
+do not clone, recolor or re-proportion an existing one, and never copy another
+character's geometry. Two characters in the same video must differ in
+**silhouette** (proportions, head shape, hair/clothing shapes), not just color.
+
+## 1. Write the spec first (`src/library/characters/<Name>/spec.ts`)
+One source of truth every other number derives from:
+
+```ts
+export const SPEC = {
+  name: '<Name>',
+  heightUnits: <total height in world units>,
+  headRatio: <head height as fraction of body, e.g. 1/5 stylized … 1/7 realistic>,
+  limbs: {upperArm, foreArm, hand, thigh, shin, foot, footHeight},   // derive from heightUnits
+  palette: {…4–6 colors from the brief…},
+  signature: '<one visual hook: hair shape, scarf, hat, scar…>',
+  personality: '<how they carry themselves: heavy/light, slow/quick>',
+};
+```
+Personality drives motion (a heavy character has a slower, lower walk; an
+anxious one has quick small gestures). Don't reuse another character's numbers.
+
+## 2. Parts table (before any JSX)
+List every part: name · parent · pivot point (where it rotates) · length ·
+draw order (Z step of 0.05 per layer). Typical set: pelvis → torso → head;
+shoulder → elbow → wrist(hand) ×2; hip → knee → ankle(foot) ×2; plus hair/cloth
+pieces if they move. Draw order is explicit so nothing is coplanar.
+
+## 3. Art quality bar
+- **Don't build the body out of default boxes/circles/capsules** — that looks like
+  a debug rig. Make each part a real shape: authored SVG/PNG parts (transparent
+  background, one image per part, pivot expressed as a fraction of the image), or
+  `THREE.Shape`/`ExtrudeGeometry`-free flat shapes with proper contours (tapered
+  limbs, shaped hands and shoes, a head with a face).
+- If the user gave or generated reference art, slice it into parts at the joints
+  (overlap slightly at joints so bends don't open gaps).
+- Faces: eyes, brows and mouth are separate swappable layers so `expression` and
+  talking can change them without touching the head.
+- Check the **static T/A-pose still first**, at the real framing size. If it
+  doesn't look like a designed character at that size, fix the art before rigging.
+
+## 4. Rig pattern — pivot on the joint, mesh offset by half length
+Each joint is a `<group>` located exactly on the joint; its child group sits at
+the end of the bone, `z + 0.05`:
+
+```tsx
+<group position={[shoulderX, shoulderY, z]} rotation={[0, 0, shoulderAngle]}>
+  <Part position={[0, -upperLen / 2, 0]} />                    {/* mesh centered half a bone below the pivot */}
+  <group position={[0, -upperLen, 0.05]} rotation={[0, 0, elbowAngle]}>
+    <Part position={[0, -foreLen / 2, 0]} />
+    <group position={[0, -foreLen, 0.05]} rotation={[0, 0, wristAngle]}>
+      <Part position={[0, -handLen / 2, 0]} />
+    </group>
+  </group>
+</group>
+```
+Apply the same pattern to legs (foot offset forward so it extends heel→toe from
+the ankle) and to any moving accessory. **Why:** if the mesh is centered on the
+joint, the limb rotates about its middle and detaches.
+
+- 12 independent pins (shoulder/elbow/wrist/hip/knee/ankle × 2). Each rotates alone.
+- Mirror by side: for the far-side limb negate the angle that would cross the body
+  (`side === -1 ? angle : -angle`) or one knee/elbow bends inward.
+- Optional `showPins` debug prop draws a dot at each joint origin so you can see
+  the limb rotate about the pin. Default **false**; never on in a final render.
+
+## 5. Child locks via `solveBoneChain`
+Every child's range comes from its parent's lock (see `physics-ik.md`). Typical
+starting ranges: elbow `[0°,145°]`, knee `[-140°,0°]`, ankle `worldStabilize` on
+the knee. Tune them to the character's design; the point is that **no animation
+can push a joint into an impossible pose** and any attempt is reported.
+
+## 6. Actions are pure functions of `(frame, fps)` → joint angles
+Write each clip as `pose = clip(frame, fps, SPEC)` returning angles/offsets.
+Minimum clips: `idle` (breathing + tiny weight shift — a still character looks
+dead), `walk`, `talk` (jaw/body emphasis, driven by line timing), and the story's
+specific actions. Scale amplitudes/speeds from `SPEC` (leg length, personality).
+
+**Walk recipe — numbers are starting points to tune, not constants:**
+- Phase `ph = 2π · stepsPerSecond · frame/fps`; stride speed must match ground travel or feet skate.
+- Pelvis bob lowest at double support, highest mid-stance (`≈ −0.05·(1−|cos ph|)` of a unit-height character, scaled) + lateral weight shift toward the stance leg.
+- Ankle: `worldStabilize` through ground contact, with heel-strike → flat → toe-off roll (`≈ +10° → 0° → −20°`), so the shoe stays flat and never slides.
+- Opposite arm/leg counter-swing, elbow trailing.
+- Hip swings the thigh ~±25°, knee flexes up to ~60° in swing — inside the lock ranges.
+**Never swing limbs like ropes.**
+
+## 7. Component contract (so scenes can swap characters freely)
+```ts
+interface CharacterProps {
+  position?: [number, number, number]; scale?: number; facing?: 1 | -1;
+  action?: string;                    // clip name from this character's clip list
+  expression?: string;
+  heldItem?: string | null;
+  ikTarget?: [number, number];  ikAllowStretch?: boolean;     // right hand, character space
+  ikTargetL?: [number, number]; ikAllowStretchL?: boolean;    // left hand
+  castShadow?: boolean;                // sets castShadow + shadowSide=DoubleSide on casters
+  showPins?: boolean;                  // debug only, default false
+}
+export const handWorld = (frame, position, facing, opts) => [x, y, z];   // world point of a hand/grip
+export const worldToLocal = (worldPoint, position, facing) => [x, y];     // for IK targets
+```
+Colors come from `SPEC.palette` / the active style, never hardcoded inside the rig.
+Export the clip list so scenes can't request an action that doesn't exist.
+
+## 8. Verify before using it in a scene
+`scripts/stills.sh` of the character alone at: bind pose, `idle` frame 0 and ~15,
+`walk` at heel-strike, mid-stance and toe-off, each IK reach extreme.
+Check: no gaps at joints, no joint bending the wrong way, feet flat in stance,
+no warnings on screen, silhouette reads at the framing size and is distinct from
+the other characters. Then save under `src/library/characters/<Name>/`.

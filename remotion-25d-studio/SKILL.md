@@ -1,0 +1,108 @@
+---
+name: remotion-25d-studio
+description: >-
+  Build story videos in Remotion as 2.5D theater-stage dioramas (flat art planes
+  in 3D space) with rigged characters, physics, IK, camera and lighting, rendered
+  deterministically. Use whenever the user wants an animated/story/explainer
+  video in Remotion Studio, a character or background for one, a camera move,
+  lip-sync/dialogue timing, a weapon/prop throw, or hits flicker, Z-fighting,
+  detached limbs, floating feet, cardboard shadows or camera clipping in a
+  Remotion + three.js scene. Load it BEFORE writing any scene, rig, camera or
+  animation code, even if the user only says "make a video" or "animate this".
+---
+
+# Remotion 2.5D Studio
+
+> Hinglish: engine ready hai (math, camera, light). Art tum har story ke liye
+> brief se banao — kisi purane character/background ko copy mat karo.
+
+## What you get, and what you must build
+
+| Part | Where | Owner |
+| --- | --- | --- |
+| **Engine** — physics/IK/child locks, camera rig + collision guard, stage light + shadows, detachable props, bow rig, aura VFX, dialogue timeline | `assets/engine/` → copied to project `src/engine/` | **Skill.** Don't edit in the project. |
+| **Templates** — `Root` + `Scene` skeletons (no art) | `assets/templates/` | Skill; copy and fill |
+| **Art** — characters, backgrounds, props, styles | project `src/library/…` | **You**, per brief. Reuse if it already fits. |
+| **Scripts** — install, preflight, stills, audio durations, physics check | `scripts/` | Skill |
+
+The skill ships **no character and no background on purpose.** If it did, you
+would clone it and every video would look the same and a little off. Characters
+and backgrounds are designed from the brief by following
+`references/character-design.md` and `references/diorama-depth.md`.
+
+## How to use the reference material (read this)
+
+- Examples in the references show a **pattern with placeholder numbers**. Never
+  paste them as-is. Derive sizes, colors, timings and poses from this video's
+  brief, then apply the pattern.
+- Each rule below says **why** it exists. If a situation isn't covered, reason
+  from the why, not from the nearest example.
+- When something looks wrong, look at a **still** (`scripts/stills.sh`) before
+  guessing. Don't claim it works without having looked.
+
+## The seven rules (one line + why; detail in the linked file)
+
+1. **Frame-pure.** Motion = pure function of `useCurrentFrame()`. No `useFrame`,
+   rAF, `Date.now`, unseeded `Math.random`. *Why: Remotion renders frames in
+   parallel workers; anything stateful desyncs and flickers.* → `references/determinism.md`
+2. **Depth stack, no shared Z.** Planes live in fixed Z zones, ≥ `0.05` apart;
+   transparent materials `depthWrite={false}`. *Why: equal Z = Z-fighting
+   flicker.* Grounded objects share their surface's zone (+0.05). VFX are
+   separate planes, never edits to the character. → `references/diorama-depth.md`
+3. **Pivot rigging + parent child-locks.** Limb = nested `<group>` on the joint,
+   mesh offset `-length/2`; parents define child limits via `solveBoneChain`.
+   *Why: detached arms, backward knees, sliding shoes.* → `references/character-design.md`
+4. **Baked physics, guarded IK, delinking props.** Matter.js is baked once and
+   sampled by frame; IK clamps reach; thrown props hand off to world space.
+   *Why: live stepping is non-deterministic; unguarded IK tears limbs.* → `references/physics-ik.md`
+5. **Library separation.** Art lives in `src/library/`, reused by import; rigs
+   don't hardcode colors. *Why: reuse, and restyling without re-rigging.* → `references/workflow.md`
+6. **Stage first, camera last.** `WorldStage` (no camera code) then
+   `CameraDirector`. *Why: faking motion for the camera hides acting bugs.* → `references/camera.md`
+7. **Frontal stage light.** Key light inside the frontal cone; 2D casters get
+   `shadowSide=DoubleSide` + silhouette depth material. *Why: side light turns
+   flat planes into cardboard edges.* → `references/lighting.md`
+
+## Workflow (every video)
+
+Details and gates in `references/workflow.md`. Short form:
+
+1. **Brief → shot list.** Who, where, what happens, dialogue, length, format.
+2. **Setup check.** `references/project-setup.md`, then
+   `scripts/install-engine.sh <project> --templates`.
+3. **Inventory `src/library/`.** Reuse what fits; list what's missing.
+4. **Build missing art** (characters first, then backgrounds, props) following
+   the reference files. **Look at stills of each piece alone** before using it.
+5. **Audio → timeline.** TTS per line, `scripts/audio-durations.sh`,
+   `buildTimeline()` — see `references/audio-timeline.md`.
+6. **WorldStage**: place cast, animate with `<Sequence>`, check on a static wide camera.
+7. **CameraDirector**: add the camera last.
+8. **Gate**: `scripts/preflight.sh <project>` and stills at key frames
+   (`scripts/stills.sh`); walk `references/preflight.md`. Fix every warning.
+9. **Render**: `npx remotion render src/index.ts <CompId> out/<name>.mp4`.
+
+## Common failures → where the fix lives
+
+| Symptom | Read |
+| --- | --- |
+| Buildings/planes flicker | diorama-depth |
+| Props slide when camera moves | diorama-depth (ground anchor) |
+| Arm detaches, knee bends backward, shoe slides | character-design |
+| IK hand flies off | physics-ik (reach guard) |
+| Pendulum/rope dies in 1 s or differs per render | physics-ik |
+| Thrown prop pops/never leaves the hand | physics-ik (`DetachableProp`) |
+| Thin dark edge shadow / no shadow / rectangle shadow | lighting |
+| Scene doesn't fill frame | camera (`fov`) |
+| Camera clips into walls | camera (collision guard) |
+| Audio and acting drift | audio-timeline |
+| Remotion errors about mismatched versions | project-setup |
+
+## Engine API cheat-sheet
+
+`import {…} from '../engine'`
+
+- Math/physics: `solveBoneChain`, `solveTwoBoneIK`, `solveTwoBoneIKRig`, `fk2BoneRig`, `fabrik`, `bakePendulum`, `samplePendulum`, `clampDeg`, `degToRad`, `radToDeg`, `emitPhysicsWarning`
+- Props: `DetachableProp`, `resolveDetachableProp`, `BowRig`, `solveBowRig` (BowRig art is placeholder geometry; its mechanics are the value)
+- Camera: `CameraRig`, `resolveCamera`, `Collider`, `GuardHud`, `guardCamera`
+- Light: `StageLight`, `ContactShadow`, `resolveStageLight`, `useSilhouetteDepthMaterial`
+- VFX: `AuraGlow` · Timing: `buildTimeline`

@@ -1,0 +1,16 @@
+/**
+ * Engine barrel — mechanics only (math, camera, lighting, VFX, prop rigs).
+ * No characters, no backgrounds: those are art and live in the PROJECT's
+ * own src/library/, built per story (see references/character-design.md).
+ */
+export * from './physics';
+export {CameraRig, Collider, colliderRegistry, guardCamera, formatGuardWarning, guardLog, GuardHud, resolveCamera} from './camera';
+export {
+  StageLight, ContactShadow, resolveStageLight, stageLightPosition,
+  makeSilhouetteDepthMaterial, useSilhouetteDepthMaterial, resetLightWarningLog,
+  FRONTAL_CONE, STAGE_PALETTE, LIGHT_WARNING, SILHOUETTE_ALPHA_TEST,
+} from './lighting';
+export {BowRig, solveBowRig, dist3} from './props';
+export {AuraGlow} from './vfx/AuraGlow';
+export {buildTimeline} from './timeline';
+export type {DialogueLine, TimedLine, Timeline} from './timeline';
