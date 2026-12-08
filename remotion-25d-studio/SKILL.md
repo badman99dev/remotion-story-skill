@@ -26,6 +26,7 @@ description: >-
 | **Templates** — `Root` + `Scene` skeletons (no art) | `assets/templates/` | Skill; copy and fill |
 | **Art** — characters, backgrounds, props, styles | project `src/library/…` | **You**, per brief. Reuse if it already fits. |
 | **Scripts** — install, preflight, stills, audio durations, physics check | `scripts/` | Skill |
+| **Styles** — 3D explanation, X-ray cutaway, exploded dismantle & sequential typing callouts | `style/3d-explanation/` | Skill (read `AGENT.md` + `demo/`) |
 
 The skill itself ships **no character code and no background art on purpose** (premade SVG characters are in a separate repo, see below). If it did, you
 would clone it and every video would look the same and a little off. Characters
