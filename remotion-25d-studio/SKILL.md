@@ -87,8 +87,8 @@ Details and gates in `references/workflow.md`. Short form:
 2. **Setup check.** `references/project-setup.md`, then
    `scripts/install-engine.sh <project> --templates`.
 3. **Inventory `src/library/`.** Reuse what fits; list what's missing.
-4. **Build missing art** (characters first, then backgrounds, props) following
-   the reference files. **Look at stills of each piece alone** before using it.
+4. **Build & verify missing art** (characters first, then backgrounds, props) following
+   the reference files. **Take screenshots of every assembled character (especially hard poses/movements), inspect them, and loop-fix any gaps or arrangement issues until clean** before using it in a scene.
 5. **Audio → timeline.** TTS per line, `scripts/audio-durations.sh`,
    `buildTimeline()` — see `references/audio-timeline.md`.
 6. **WorldStage**: place cast, animate with `<Sequence>`, check on a static wide camera.

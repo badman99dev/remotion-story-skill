@@ -48,8 +48,7 @@ pieces if they move. Draw order is explicit so nothing is coplanar.
   doesn't look like a designed character at that size, fix the art before rigging.
 
 ## 4. Rig pattern — pivot on the joint, mesh offset by half length
-Each joint is a `<group>` located exactly on the joint; its child group sits at
-the end of the bone, `z + 0.05`:
+Each joint is a `<group>` located on the joint; give limbs rounded joint caps (`1.25×` radius) and tuck the child elbow/knee pivot slightly inside (`-(length - 0.045)`, `z + 0.05`) so bending never opens a gap:
 
 ```tsx
 <group position={[shoulderX, shoulderY, z]} rotation={[0, 0, shoulderAngle]}>
@@ -110,9 +109,12 @@ export const handWorld = (frame, placement, opts) => [x, y, z];   // world point
 Colors come from `SPEC.palette` / the active style, never hardcoded inside the rig.
 Export the clip list so scenes can't request an action that doesn't exist.
 
-## 8. Verify before using it in a scene
-`scripts/stills.sh` of the character alone at: bind pose, `idle` frame 0 and ~15,
-`walk` at heel-strike, mid-stance and toe-off, each IK reach extreme.
-Check: no gaps at joints, no joint bending the wrong way, feet flat in stance,
-no warnings on screen, silhouette reads at the framing size and is distinct from
-the other characters. Then save under `src/library/characters/<Name>/`.
+## 8. Assemble → Screenshot → Fix Loop (Mandatory Before Using in Any Scene)
+Never assume an assembled character looks right from code alone:
+1. **Interactive HTML Preview (optional fast check):** Present an interactive HTML character verifier using the exact `SPEC`, joint overlap, and `solveBoneChain` pose math so proportions, `facing = -1`, and joint pins can be inspected live.
+2. **Render Screenshots of Every Pose & Hard Movement:** Run `scripts/stills.sh` (or `npx remotion still`) on the assembled character alone at:
+   - Bind / `idle` pose (frames 0 and ~15)
+   - `walk` extremes (heel-strike, mid-stance, toe-off)
+   - **Difficult / extreme poses & movements** (high `wave`, max elbow bend, deep knee bend, `facing = -1` mirror, and any story-specific hard action or two-hand hold).
+3. **Inspect Every Screenshot (`view_file`):** Verify that every part is arranged cleanly, feet stay flat in stance, silhouettes read well, and **zero gaps** appear at elbows, knees, shoulders, or hips.
+4. **Fix & Re-verify Loop:** If anything looks off, detached, or gapped in any screenshot, fix the art, joint overlap, or pose angles and **re-take screenshots until every pose looks clean**. Only then save/use the character in `src/library/characters/<Name>/`.
