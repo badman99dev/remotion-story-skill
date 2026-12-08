@@ -50,10 +50,16 @@ edit to the character mesh: behind at `charZ - 0.05` (aura) and/or in front at
 6. **Define a stage floor** at `y = floorY` where characters stand; export
    `FLOOR_Y` and `STAGE_Z_RANGE` from the background so scenes position cast by
    constants, not guesses.
-7. **Register colliders** for solid environment (`<Collider name box={Box3} />`)
+7. **Register colliders** for solid environment (`<Collider name min={[...]} max={[...]} />`)
    so the camera guard can warn about clipping (see `camera.md`).
 8. Save to `src/library/backgrounds/<Name>.tsx`; props like `{timeOfDay?, variant?}`.
 9. **Look at it alone** (still at default camera, then at the dolly extremes).
 
 Lit surfaces (floor/walls that should receive shadows) use
 `meshStandardMaterial` + `receiveShadow`; unlit art uses `meshBasicMaterial`.
+
+## 3D Textured Ground + Upright 2D Cardboard Cutouts
+To get a rich theater-stage diorama with strong parallax across wide and close shots:
+1. **True 3D Textured Ground:** Build the stage floor as a horizontal XZ plane (`rotation={[-Math.PI / 2, 0, 0]}` at `y = FLOOR_Y`) with `meshStandardMaterial` + `receiveShadow` and a deterministic (`mulberry32`) procedural `CanvasTexture` (meadow grass, seamless dirt path, pebbles/cobbles). Size it generously (e.g., `84 × 56`) so zoomed-out wide shots never expose the front or side edges of the ground.
+2. **Upright 2D Cardboard Cutouts:** Place houses, trees, and mountains as vertical 2D planes standing on the 3D ground (`position.y = FLOOR_Y + height / 2`) at distinct Z zones (`≥ 0.05` apart: far mountains `-14.5..-11`, mid houses/trees `-7..-3.5`, stage characters `0`, foreground `+2.5`).
+3. **Real Silhouette Shadows on 3D Ground:** Give every 2D cutout `<mesh castShadow customDepthMaterial={useSilhouetteDepthMaterial(tex)}>` and `<meshStandardMaterial map={tex} transparent alphaTest={0.5} shadowSide={THREE.DoubleSide} />` so cutouts cast shaped shadows onto the 3D ground instead of floating or casting rectangular box shadows.

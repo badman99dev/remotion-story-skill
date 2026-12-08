@@ -41,7 +41,7 @@ a Sequence with an explicit `durationInFrames`. Without one, the duration is
 Tune the hold-then-move rhythm per shot with `keyframeRatios`.
 
 ## Collision guard
-Solid environment registers a box: `<Collider name="Pahad2" box={new THREE.Box3(...)} />`.
+Solid environment registers a box: `<Collider name="Pahad2" min={[-30, -2.2, -15]} max={[30, 8, -11.5]} />`.
 Each frame, a camera inside any box expanded by `clearance` is clamped to the
 nearest safe face and warns:
 `[CameraGuard] frame 42: camera clipped into "Pahad2" → clamped to safe boundary`.
@@ -58,3 +58,9 @@ canvas (they're invisible) so the registry is filled before the HUD renders.
 `<ThreeCanvas>` (react-three-fiber) defaults to `fov = 75`. `CameraRig` pins
 `fov = 50`; if you ever build your own camera, pin it or the scene won't fill
 the frame the way the layers were sized for.
+
+## Multi-spot parallax choreography (Wide → Spot A → Spot B)
+When multiple scenes or story beats share the same 3D textured ground:
+1. Animate all spots concurrently inside `WorldStage` first (no camera code).
+2. In `CameraDirector`, start **zoomed out** (`zoom[0]`, e.g. `17.5`) to establish the 3D ground, distant mountains, houses, and all story spots.
+3. **Dolly/zoom in** (`zoom[1]`, `panX[1]`) to the active story spot, then **glide/pan across the 3D ground** (`panX[2]`) to the next spot. Because the 3D ground, characters (`z=0`), houses (`z=-3.5..-7`), and mountains (`z=-11..-14.5`) sit at different depths, the camera glide creates natural multi-layer parallax.

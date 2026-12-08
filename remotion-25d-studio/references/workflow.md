@@ -27,12 +27,12 @@ Characters → `character-design.md`; backgrounds → `diorama-depth.md`; props 
 `audio-timeline.md`. **Gate:** `durations.json` + `buildTimeline()` give `totalFrames`.
 
 ## 5. WorldStage
-Place cast by background constants (`FLOOR_Y`…), animate with `<Sequence>`,
+Place cast across all story spots on the same 3D textured ground (`FLOOR_Y`…), animate with `<Sequence>`,
 drive IK/props from pure helpers. Preview on a static wide camera.
 **Gate:** stills at every beat's start/end look right; zero physics warnings.
 
 ## 6. CameraDirector
-Add the camera last, one intent per beat. **Gate:** zero `[CameraGuard]` / light warnings.
+Add the camera last, one intent per beat (e.g., wide establishing → zoom into Spot A → glide across the 3D ground to Spot B for parallax). **Gate:** zero `[CameraGuard]` / light warnings.
 
 ## 7. Final gate
 `scripts/preflight.sh <project>`; `references/preflight.md` checklist; stills at

@@ -23,7 +23,7 @@ key `#ffe4b5` @ 1.2 — see `STAGE_PALETTE`.
 
 ## Two silent shadow bugs
 1. **Flat planes cast no shadow** — single-sided planes are culled in the shadow
-   pass. Every 2D caster needs `castShadow` **and** `shadowSide={THREE.DoubleSide}`.
+   pass. Every 2D caster needs `castShadow` on `<mesh>` **and** `shadowSide={THREE.DoubleSide}` on its material (`<meshStandardMaterial shadowSide={THREE.DoubleSide} />`).
 2. **Textured cutouts cast a full rectangle** — give them
    `customDepthMaterial={useSilhouetteDepthMaterial(map)}` (alphaTest 0.5) so
    the shadow follows the sprite's alpha.

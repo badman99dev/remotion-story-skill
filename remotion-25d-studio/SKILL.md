@@ -61,7 +61,7 @@ Tips:
 1. **Frame-pure.** Motion = pure function of `useCurrentFrame()`. No `useFrame`,
    rAF, `Date.now`, unseeded `Math.random`. *Why: Remotion renders frames in
    parallel workers; anything stateful desyncs and flickers.* → `references/determinism.md`
-2. **Depth stack, no shared Z.** Planes live in fixed Z zones, ≥ `0.05` apart;
+2. **3D textured ground + depth-stacked 2D cutouts.** Ground is a true 3D XZ plane (`receiveShadow` + procedural texture); upright 2D cutouts (houses, trees, mountains) stand on `FLOOR_Y` in fixed Z zones ≥ `0.05` apart;
    transparent materials `depthWrite={false}`. *Why: equal Z = Z-fighting
    flicker.* Grounded objects share their surface's zone (+0.05). VFX are
    separate planes, never edits to the character. → `references/diorama-depth.md`
