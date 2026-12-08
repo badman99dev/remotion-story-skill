@@ -89,3 +89,15 @@ You can import external 3D models into `public/models/` and animate/render them 
 3. **Deterministic Preload (`delayRender`):** Load the model in the Remotion DOM component with `delayRender()` / `continueRender()` and `staticFile('models/...')` **before** mounting `<ThreeCanvas>`, so frame 0 never renders an empty mesh.
 4. **Auto-Normalize with `Box3`:** Imported `.fbx`/`.obj`/`.glb` files vary wildly in scale. Use `new THREE.Box3().setFromObject(root)` to scale to target world units, center X/Z, and anchor `-box.min.y * scale` onto `FLOOR_Y`. Traverse meshes and enable `castShadow = true` and `receiveShadow = true`.
 5. **Bundle Cache:** After adding new files to `public/models/`, pass `--bundle-cache=false` on the first `npx remotion still` / `render` so Remotion includes the new assets (otherwise `staticFile` will 404).
+
+## Importing Images, 3D-Screen Videos, and 2D Overlays
+1. **Images (`.png`, `.jpg`, `.webp`, `.svg`):**
+   - Place in `public/images/` (or `public/characters/`). Preload raster images with `THREE.TextureLoader` (`tex.colorSpace = THREE.SRGBColorSpace`) inside `delayRender()`/`continueRender()` before `<ThreeCanvas>` mounts.
+   - For `.svg` parts, rasterize onto a 2× `HTMLCanvasElement` → `THREE.CanvasTexture` inside `delayRender()`, and pair with `useSilhouetteDepthMaterial(tex)` for exact cutout shadows.
+   - Convert `.tif`/`.tga` images to `.png` first.
+2. **Video Inside a 3D Plane / TV / Phone Screen (Frame-Pure):**
+   - Avoid raw DOM `<video>` in `THREE.VideoTexture` (parallel Remotion workers can desync or show black frames).
+   - Extract frames via `ffmpeg -i clip.mp4 -vf scale=640:360 -q:v 4 public/videos/frames/f_%04d.jpg`, preload with `THREE.TextureLoader` + `delayRender()`, and map `((frame - startFrame) % totalFrames) + 1` onto `<meshBasicMaterial map={tex} toneMapped={false} />`.
+3. **2D Overlays Over `<ThreeCanvas>` (PiP, Split-Screen, Typing HUD):**
+   - Render 2D overlays as siblings *after* `<ThreeCanvas>` inside `<AbsoluteFill>`—use Remotion's `<OffthreadVideo>` or `<Img>` with `staticFile(...)` for crisp video/image overlays, or HTML/CSS cards driven by `useCurrentFrame()` for typing formulas and callouts.
+4. **Bundle Cache:** Always pass `--bundle-cache=false` on the first render after adding new files under `public/`.
