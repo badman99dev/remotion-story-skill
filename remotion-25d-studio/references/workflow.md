@@ -13,7 +13,7 @@ build (no subject at all); otherwise state assumptions in a line and proceed.
 **Gate:** `scripts/preflight.sh <project>` passes on the empty project (versions pinned, tsc clean).
 
 ## 2. Inventory the library
-List `src/library/*`. For each cast member/location/prop in the shot list: reuse,
+List `src/library/*` and check the premade SVG characters (see SKILL.md; read the zip's `AGENT.md` before using one). For each cast member/location/prop in the shot list: reuse,
 or add to the to-build list. Reuse only when it truly fits the brief.
 **Gate:** to-build list written.
 

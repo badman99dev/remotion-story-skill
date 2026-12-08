@@ -1,5 +1,6 @@
 # Rule 3 — Designing and rigging a character (from the brief, not from a template)
 
+> A premade SVG character fits the brief? Use it (see SKILL.md → Premade SVG characters) and follow its `AGENT.md`.
 > New to joints, pivots or holding items? Read `joints-and-holding.md` first.
 
 The engine gives you the mechanics (`solveBoneChain`, IK, child locks). **It does

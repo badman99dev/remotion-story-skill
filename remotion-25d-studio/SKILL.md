@@ -25,10 +25,19 @@ description: >-
 | **Art** — characters, backgrounds, props, styles | project `src/library/…` | **You**, per brief. Reuse if it already fits. |
 | **Scripts** — install, preflight, stills, audio durations, physics check | `scripts/` | Skill |
 
-The skill ships **no character and no background on purpose.** If it did, you
+The skill itself ships **no character code and no background art on purpose** (premade SVG characters are in a separate repo, see below). If it did, you
 would clone it and every video would look the same and a little off. Characters
 and backgrounds are designed from the brief by following
 `references/character-design.md` and `references/diorama-depth.md`.
+
+## Premade SVG characters
+
+Ready-made characters (SVG parts, one zip per character) live in
+https://github.com/badman99dev/Remotion-story-charchter (Arjuna, Lion, Lord Shiva…
+the repo can grow, so list its zips each time). **Before using any of them,
+open that character's zip and read its `AGENT.md` fully.** Each zip can be
+structured differently, and its `AGENT.md` tells you how to use that character.
+Check here first when the brief fits; otherwise design a new character as usual.
 
 ## How to use the reference material (read this)
 
