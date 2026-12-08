@@ -24,7 +24,7 @@ description: >-
 | --- | --- | --- |
 | **Engine** — physics/IK/child locks, camera rig + collision guard, stage light + shadows, detachable props, bow rig, aura VFX, dialogue timeline | `assets/engine/` → copied to project `src/engine/` | **Skill.** Don't edit in the project. |
 | **Templates** — `Root` + `Scene` skeletons (no art) | `assets/templates/` | Skill; copy and fill |
-| **Art** — characters, backgrounds, props, styles | project `src/library/…` | **You**, per brief. Reuse if it already fits. |
+| **Art & 3D Models** — characters, backgrounds, props, imported `.glb`/`.gltf`/`.fbx`/`.obj` models | `src/library/…` + `public/models/` | **You**, per brief (see `references/diorama-depth.md` for `Box3` + `delayRender` + `--bundle-cache=false`). |
 | **Scripts** — install, preflight, stills, audio durations, physics check | `scripts/` | Skill |
 | **Styles** — 3D explanation, X-ray cutaway, exploded dismantle & sequential typing callouts | `style/3d-explanation/` | Skill (read `AGENT.md` + `demo/`) |
 

@@ -81,3 +81,11 @@ This skill works seamlessly in **both 2.5D and full 3D**:
 - **3D Characters & 3D Objects:** Whenever a scene calls for full 3D, use true 3D character rigs and rich multi-part 3D objects (`src/library/models/` or `src/library/props/`) instead of flat 2D planes — while keeping the **same camera rules** (`WorldStage` first, `CameraDirector` last, collision guard) and **never leaving the background empty** (always fill sky with sun/moon & clouds and full horizon with mountains/buildings/trees).
 - **High-Craft Main 3D Objects:** Main hero objects (vehicles, furniture, architecture, props) must be detailed multi-part 3D assemblies, not single bare boxes.
 - **Screenshot → Inspect → Fix Loop (Mandatory for Complex 3D Models):** After building any complex 3D model, render screenshots from key angles (front, 3/4, side) with `scripts/stills.sh` / `npx remotion still`, inspect them visually, and **iterate (fix geometry, alignment, materials, lighting) and re-screenshot until it looks right** before placing it in a scene.
+
+## Importing Pre-Made 3D Models (`.glb`, `.gltf`, `.fbx`, `.obj`)
+You can import external 3D models into `public/models/` and animate/render them alongside 2.5D/3D scenes:
+1. **Format Preference:** Prefer **`.glb`** (single self-contained binary). For `.gltf`, keep `.bin` and `textures/` together in `public/models/<name>/`. For `.fbx` / `.obj`, use `FBXLoader` / `OBJLoader` (`three/examples/jsm/loaders/...`).
+2. **Texture Compatibility:** Browsers do not decode `.tif` or `.tga` textures—convert them to `.png` before loading.
+3. **Deterministic Preload (`delayRender`):** Load the model in the Remotion DOM component with `delayRender()` / `continueRender()` and `staticFile('models/...')` **before** mounting `<ThreeCanvas>`, so frame 0 never renders an empty mesh.
+4. **Auto-Normalize with `Box3`:** Imported `.fbx`/`.obj`/`.glb` files vary wildly in scale. Use `new THREE.Box3().setFromObject(root)` to scale to target world units, center X/Z, and anchor `-box.min.y * scale` onto `FLOOR_Y`. Traverse meshes and enable `castShadow = true` and `receiveShadow = true`.
+5. **Bundle Cache:** After adding new files to `public/models/`, pass `--bundle-cache=false` on the first `npx remotion still` / `render` so Remotion includes the new assets (otherwise `staticFile` will 404).
