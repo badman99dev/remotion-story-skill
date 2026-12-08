@@ -1,5 +1,7 @@
 # Rule 3 — Designing and rigging a character (from the brief, not from a template)
 
+> New to joints, pivots or holding items? Read `joints-and-holding.md` first.
+
 The engine gives you the mechanics (`solveBoneChain`, IK, child locks). **It does
 not give you a character.** Each character is designed for the story, then
 rigged with the pattern below. If `src/library/characters/` already has a
@@ -101,8 +103,8 @@ interface CharacterProps {
   castShadow?: boolean;                // sets castShadow + shadowSide=DoubleSide on casters
   showPins?: boolean;                  // debug only, default false
 }
-export const handWorld = (frame, position, facing, opts) => [x, y, z];   // world point of a hand/grip
-export const worldToLocal = (worldPoint, position, facing) => [x, y];     // for IK targets
+export const handWorld = (frame, placement, opts) => [x, y, z];   // world point of a hand/grip (see joints-and-holding.md §4)
+// IK targets: use worldToChar(placement, worldPoint) from the engine
 ```
 Colors come from `SPEC.palette` / the active style, never hardcoded inside the rig.
 Export the clip list so scenes can't request an action that doesn't exist.

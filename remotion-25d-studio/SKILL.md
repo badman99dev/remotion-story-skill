@@ -51,7 +51,7 @@ and backgrounds are designed from the brief by following
    separate planes, never edits to the character. → `references/diorama-depth.md`
 3. **Pivot rigging + parent child-locks.** Limb = nested `<group>` on the joint,
    mesh offset `-length/2`; parents define child limits via `solveBoneChain`.
-   *Why: detached arms, backward knees, sliding shoes.* → `references/character-design.md`
+   *Why: detached arms, backward knees, sliding shoes.* → `references/character-design.md` (+ `references/joints-and-holding.md` for joint basics and holding items)
 4. **Baked physics, guarded IK, delinking props.** Matter.js is baked once and
    sampled by frame; IK clamps reach; thrown props hand off to world space.
    *Why: live stepping is non-deterministic; unguarded IK tears limbs.* → `references/physics-ik.md`
@@ -87,7 +87,8 @@ Details and gates in `references/workflow.md`. Short form:
 | --- | --- |
 | Buildings/planes flicker | diorama-depth |
 | Props slide when camera moves | diorama-depth (ground anchor) |
-| Arm detaches, knee bends backward, shoe slides | character-design |
+| Arm detaches, knee bends backward, shoe slides | character-design, joints-and-holding |
+| Item floats off the hand / pops on pick-up, throw, hand-over | joints-and-holding |
 | IK hand flies off | physics-ik (reach guard) |
 | Pendulum/rope dies in 1 s or differs per render | physics-ik |
 | Thrown prop pops/never leaves the hand | physics-ik (`DetachableProp`) |
@@ -101,6 +102,7 @@ Details and gates in `references/workflow.md`. Short form:
 
 `import {…} from '../engine'`
 
+- Rig space: `charToWorld`, `worldToChar`, `fkChain` (hand/grip world points, IK targets)
 - Math/physics: `solveBoneChain`, `solveTwoBoneIK`, `solveTwoBoneIKRig`, `fk2BoneRig`, `fabrik`, `bakePendulum`, `samplePendulum`, `clampDeg`, `degToRad`, `radToDeg`, `emitPhysicsWarning`
 - Props: `DetachableProp`, `resolveDetachableProp`, `BowRig`, `solveBowRig` (BowRig art is placeholder geometry; its mechanics are the value)
 - Camera: `CameraRig`, `resolveCamera`, `Collider`, `GuardHud`, `guardCamera`

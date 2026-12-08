@@ -59,8 +59,8 @@ the character), not just to tolerate the clamp.
 IK targets must be expressed in the **character's own space** (e.g. relative to
 the pelvis). Your character component should expose a pair of pure helpers:
 `handWorld(frame, position, facing, opts)` and `worldToLocal(point, position, facing)`
-so scenes can bind a hand to a prop's world point either way (see
-`character-design.md`, "Contract").
+so scenes can bind a hand to a prop's world point either way — the engine's
+`charToWorld` / `worldToChar` / `fkChain` do the math; see `joints-and-holding.md`.
 
 ## `<DetachableProp>` — world-coordinate handoff
 For anything thrown/released (chakra, arrow, ball, sword): rides a joint until

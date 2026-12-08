@@ -19,7 +19,8 @@ check the rest by eye on stills.
 - [ ] Idle clip exists (no frozen characters).
 - [ ] IK: no `Bone Reach Warning` / `Child Rotation Lock Warning` left.
 - [ ] Throwables use `<DetachableProp>` with pure `attachTo`/`flightFn`; no pop at release.
-- [ ] Two-hand props bind both hands.
+- [ ] Two-hand props bind both hands; held item's grip point matches the hand's grip point (checked on stills, incl. `facing = -1`).
+- [ ] Holder changes (pick-up, hand-over, release, catch) are pure functions of frame with no pop.
 
 **Camera & light**
 - [ ] Scene = `WorldStage` (no camera code) + `CameraDirector`.

@@ -12,5 +12,7 @@ export {
 } from './lighting';
 export {BowRig, solveBowRig, dist3} from './props';
 export {AuraGlow} from './vfx/AuraGlow';
+export {charToWorld, worldToChar, fkChain} from './rig/space';
+export type {Placement, V2, V3} from './rig/space';
 export {buildTimeline} from './timeline';
 export type {DialogueLine, TimedLine, Timeline} from './timeline';
