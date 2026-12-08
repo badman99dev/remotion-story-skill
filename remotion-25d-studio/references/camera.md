@@ -64,3 +64,6 @@ When multiple scenes or story beats share the same 3D textured ground:
 1. Animate all spots concurrently inside `WorldStage` first (no camera code).
 2. In `CameraDirector`, start **zoomed out** (`zoom[0]`, e.g. `17.5`) to establish the 3D ground, distant mountains, houses, and all story spots.
 3. **Dolly/zoom in** (`zoom[1]`, `panX[1]`) to the active story spot, then **glide/pan across the 3D ground** (`panX[2]`) to the next spot. Because the 3D ground, characters (`z=0`), houses (`z=-3.5..-7`), and mountains (`z=-11..-14.5`) sit at different depths, the camera glide creates natural multi-layer parallax.
+
+## Hybrid 3D + 2.5D orbit showcase
+When a scene combines true 3D furniture/vehicles with 2.5D characters, a gentle `mode="3d"` `orbit3D` move (e.g. `orbit={[0.22, -0.35]}`, `elevationDeg={15}`) reveals the 3D depth of tables, chairs, and vehicles while keeping 2D cardboard backdrops readable.

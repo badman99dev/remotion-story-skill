@@ -63,3 +63,15 @@ To get a rich theater-stage diorama with strong parallax across wide and close s
 1. **True 3D Textured Ground:** Build the stage floor as a horizontal XZ plane (`rotation={[-Math.PI / 2, 0, 0]}` at `y = FLOOR_Y`) with `meshStandardMaterial` + `receiveShadow` and a deterministic (`mulberry32`) procedural `CanvasTexture` (meadow grass, seamless dirt path, pebbles/cobbles). Size it generously (e.g., `84 × 56`) so zoomed-out wide shots never expose the front or side edges of the ground.
 2. **Upright 2D Cardboard Cutouts:** Place houses, trees, and mountains as vertical 2D planes standing on the 3D ground (`position.y = FLOOR_Y + height / 2`) at distinct Z zones (`≥ 0.05` apart: far mountains `-14.5..-11`, mid houses/trees `-7..-3.5`, stage characters `0`, foreground `+2.5`).
 3. **Real Silhouette Shadows on 3D Ground:** Give every 2D cutout `<mesh castShadow customDepthMaterial={useSilhouetteDepthMaterial(tex)}>` and `<meshStandardMaterial map={tex} transparent alphaTest={0.5} shadowSide={THREE.DoubleSide} />` so cutouts cast shaped shadows onto the 3D ground instead of floating or casting rectangular box shadows.
+
+## Never Leave the Background Empty (Full-Width World Fill)
+Never leave large patches of plain empty sky or blank background on any side of the frame (especially in zoomed-out or panning/orbiting shots):
+- **Sky & Atmosphere (`z = -20..-18`):** Add a gradient or rich sky backdrop plus **sun or moon** and **layered 2D clouds** across the upper frame.
+- **Full-Width Horizon (`z = -15..-8`):** Fill the entire horizontal span (from far-left to far-right beyond the camera's widest pan/orbit) with **distant mountains/hills, city buildings, or tree lines** so no side ever looks bare or cut off.
+- **Mid-ground Framing (`z = -7..-2`):** Balance indoor/outdoor scenes with buildings, trees, fences, lampposts, or distant silhouettes outside windows and doorways.
+
+## Hybrid 3D Objects (Furniture, Vehicles) + 2.5D Characters
+When an object is awkward as a flat 2D plane or characters interact between front/back props (e.g., an officer between a chair and desk, a citizen across the desk, or a car/jeep outside):
+1. **Build the prop in true 3D** (`src/library/props/<Name>3D.tsx`) using 3D primitives (`boxGeometry`, `cylinderGeometry`, `coneGeometry`) with `castShadow` and `receiveShadow` so it reads from any camera angle.
+2. **Sandwich 2.5D characters in Z:** Keep at least `0.05` clearance around the character's Z plane — e.g. 3D chair (`z = -0.88`) → 2.5D officer (`z = -0.36`) → 3D desk (`z = +0.25`) → 2.5D citizen (`z = +0.92`).
+3. **Blend with 2D backdrops:** Keep walls, notice boards, skylines, and mountains as upright 2D cardboard planes behind the stage (`z = -3.2..-14.5`).
