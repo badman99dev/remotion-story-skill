@@ -118,3 +118,10 @@ Never assume an assembled character looks right from code alone:
    - **Difficult / extreme poses & movements** (high `wave`, max elbow bend, deep knee bend, `facing = -1` mirror, and any story-specific hard action or two-hand hold).
 3. **Inspect Every Screenshot (`view_file`):** Verify that every part is arranged cleanly, feet stay flat in stance, silhouettes read well, and **zero gaps** appear at elbows, knees, shoulders, or hips.
 4. **Fix & Re-verify Loop:** If anything looks off, detached, or gapped in any screenshot, fix the art, joint overlap, or pose angles and **re-take screenshots until every pose looks clean**. Only then save/use the character in `src/library/characters/<Name>/`.
+
+## 9. Billboarding 2D Characters (Prevent Cardboard Look)
+When a 2.5D character is used in a scene where the camera orbits, rotates, or moves strongly off-axis:
+- Wrap the character in `<Billboard mode="cylindrical">` (`import {Billboard} from '../../engine'`) or expose an optional `billboard?: boolean` prop on the character component.
+- Cylindrical billboarding rotates only on the **Y-axis** so the character stays planted upright on the floor while facing the camera—never turning paper-thin like a cardboard cutout.
+- Keep `facing={1 | -1}` on the inner `<group>` inside `<Billboard>` so left/right flipping still works relative to the camera.
+- For flat 2.5D shots where the camera stays straight-on (no orbit), billboarding is optional and can be omitted.
