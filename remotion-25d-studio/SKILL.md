@@ -96,9 +96,10 @@ Details and gates in `references/workflow.md`. Short form:
    `buildTimeline()` — see `references/audio-timeline.md`.
 6. **WorldStage**: place cast, animate with `<Sequence>`, check on a static wide camera.
 7. **CameraDirector**: add the camera last.
-8. **Gate**: `scripts/preflight.sh <project>` and stills at key frames
+8. **Final Polish Pass** (`references/final-polish.md`): after scene & camera work, pop colors for engagement, add character blush/eye-catchlights/buttons/outfit-shading, background micro-details, sun & floor reflections on shiny/modern objects, and apply the **overexposure fix** (`envMapIntensity={0}` on matte surfaces + `scene.environmentIntensity = 0.45`).
+9. **Gate**: `scripts/preflight.sh <project>` and stills at key frames
    (`scripts/stills.sh`); walk `references/preflight.md`. Fix every warning.
-9. **Render**: `npx remotion render src/index.ts <CompId> out/<name>.mp4`.
+10. **Render**: `npx remotion render src/index.ts <CompId> out/<name>.mp4`.
 
 ## Common failures → where the fix lives
 
@@ -113,6 +114,7 @@ Details and gates in `references/workflow.md`. Short form:
 | Pendulum/rope dies in 1 s or differs per render | physics-ik |
 | Thrown prop pops/never leaves the hand | physics-ik (`DetachableProp`) |
 | Thin dark edge shadow / no shadow / rectangle shadow | lighting |
+| Scene/character blows out white-white (overexposure) | final-polish (`envMapIntensity={0}` on matte, `environmentIntensity=0.45`, dark `Reflector`) |
 | Scene doesn't fill frame | camera (`fov`) |
 | Camera clips into walls | camera (collision guard) |
 | Audio and acting drift | audio-timeline |
