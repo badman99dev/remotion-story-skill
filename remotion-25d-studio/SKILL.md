@@ -67,7 +67,7 @@ Tips:
 2. **3D textured ground + depth-stacked 2D cutouts.** Ground is a true 3D XZ plane (`receiveShadow` + procedural texture); upright 2D cutouts (houses, trees, mountains) stand on `FLOOR_Y` in fixed Z zones ≥ `0.05` apart; **never leave the background empty** (always fill sky & full horizon with sun/moon, clouds, mountains, or buildings); use true 3D props (`src/library/props/`) for furniture/vehicles when characters sit/stand between them;
    transparent materials `depthWrite={false}`. *Why: equal Z = Z-fighting
    flicker.* Grounded objects share their surface's zone (+0.05). VFX are
-   separate planes, never edits to the character. → `references/diorama-depth.md`
+   separate planes, never edits to the character; wrap 2D trees/characters/sprites in `<Billboard>` wherever needed so they don't look like cardboard on camera orbit/move. → `references/diorama-depth.md`
 3. **Pivot rigging + parent child-locks.** Limb = nested `<group>` on the joint,
    mesh offset `-length/2`; parents define child limits via `solveBoneChain`.
    *Why: detached arms, backward knees, sliding shoes.* → `references/character-design.md` (+ `references/joints-and-holding.md` for joint basics and holding items)
@@ -105,6 +105,7 @@ Details and gates in `references/workflow.md`. Short form:
 | Symptom | Read |
 | --- | --- |
 | Buildings/planes flicker | diorama-depth |
+| 2D planes go paper-thin / look like cardboard on camera move | diorama-depth (`<Billboard>`) |
 | Props slide when camera moves | diorama-depth (ground anchor) |
 | Arm detaches, knee bends backward, shoe slides | character-design, joints-and-holding |
 | Item floats off the hand / pops on pick-up, throw, hand-over | joints-and-holding |
@@ -123,7 +124,7 @@ Details and gates in `references/workflow.md`. Short form:
 
 - Rig space: `charToWorld`, `worldToChar`, `fkChain` (hand/grip world points, IK targets)
 - Math/physics: `solveBoneChain`, `solveTwoBoneIK`, `solveTwoBoneIKRig`, `fk2BoneRig`, `fabrik`, `bakePendulum`, `samplePendulum`, `clampDeg`, `degToRad`, `radToDeg`, `emitPhysicsWarning`
-- Props: `DetachableProp`, `resolveDetachableProp`, `BowRig`, `solveBowRig` (BowRig art is placeholder geometry; its mechanics are the value)
+- Props: `Billboard`, `DetachableProp`, `resolveDetachableProp`, `BowRig`, `solveBowRig` (BowRig art is placeholder geometry; its mechanics are the value)
 - Camera: `CameraRig`, `resolveCamera`, `Collider`, `GuardHud`, `guardCamera`
 - Light: `StageLight`, `ContactShadow`, `resolveStageLight`, `useSilhouetteDepthMaterial`
 - VFX: `AuraGlow` · Timing: `buildTimeline`

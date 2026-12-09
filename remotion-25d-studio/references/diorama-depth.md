@@ -101,3 +101,10 @@ You can import external 3D models into `public/models/` and animate/render them 
 3. **2D Overlays Over `<ThreeCanvas>` (PiP, Split-Screen, Typing HUD):**
    - Render 2D overlays as siblings *after* `<ThreeCanvas>` inside `<AbsoluteFill>`—use Remotion's `<OffthreadVideo>` or `<Img>` with `staticFile(...)` for crisp video/image overlays, or HTML/CSS cards driven by `useCurrentFrame()` for typing formulas and callouts.
 4. **Bundle Cache:** Always pass `--bundle-cache=false` on the first render after adding new files under `public/`.
+
+## Billboarding 2D Objects (Prevent Cardboard Edge-On Look)
+Whenever the camera orbits, rotates, or pans strongly across a 2.5D/3D scene, fixed flat 2D planes can turn edge-on and look like thin cardboard cutouts. Wrap 2D objects in `<Billboard>` (`import {Billboard} from '../engine'`) **wherever needed** so they automatically face the camera:
+- **Cylindrical (`mode="cylindrical"`, default):** Rotates on the **Y-axis only** (`Math.atan2(camX - posX, camZ - posZ)`), keeping the object planted upright on the ground. Use for **trees, bushes, 2D characters, lampposts, and ground signs**.
+- **Spherical (`mode="spherical"`):** Copies `camera.quaternion` so the plane faces the camera on **all axes (pitch + yaw)**. Use for **floating icons, particles, sun/glow sprites, and 3D HUD callouts**.
+- **When NOT to billboard:** Keep walls, buildings, fences, roads, and room furniture as fixed planes or true 3D geometry so architectural perspective stays grounded.
+- **Pan-Only Behavior:** With `mode="cylindrical"`, lateral `panX` movement causes slight natural parallax rotation toward `camera.position`; `mode="spherical"` stays completely unrotated if the camera only pans without rotating. If a cylindrical object must stay flat during pure lateral pan, copy `camera.rotation.y` instead of `atan2` to `camera.position`.

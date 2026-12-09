@@ -10,7 +10,8 @@ export {
   makeSilhouetteDepthMaterial, useSilhouetteDepthMaterial, resetLightWarningLog,
   FRONTAL_CONE, STAGE_PALETTE, LIGHT_WARNING, SILHOUETTE_ALPHA_TEST,
 } from './lighting';
-export {BowRig, solveBowRig, dist3} from './props';
+export {Billboard, BowRig, solveBowRig, dist3} from './props';
+export type {BillboardMode, BillboardProps} from './props';
 export {AuraGlow} from './vfx/AuraGlow';
 export {charToWorld, worldToChar, fkChain} from './rig/space';
 export type {Placement, V2, V3} from './rig/space';
