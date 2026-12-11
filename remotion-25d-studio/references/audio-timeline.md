@@ -32,3 +32,20 @@ length decide the timing; everything else derives from it.
 ## Captions (if wanted)
 Derive caption windows from the same `startFrame/endFrame`; never retime
 captions separately from audio.
+
+## Additional Information for Gemini (Voiceover + Silence Cut + BGM Mix)
+
+If you are **Gemini** and have `text_to_speech:generate_speech` + `music_gen:generate_music`:
+
+1. **Generate Realistic Creator Voiceover:** Call `text_to_speech:generate_speech` with a creator-style `style` (e.g., *"Energetic, conversational YouTube Shorts creator tone"*), matching `voice` (`Puck`, `Fenrir`, `Zephyr`, `Kore`, `Aoede`, `Charon`, `Leda`, `Orus`), and `language_code` (`hi-IN`, `en-US`, etc.).
+2. **Cut Silence (No Boring Pauses):** Trim leading/trailing silence and compress long mid-speech gaps before measuring or syncing lip-sync:
+   ```bash
+   ffmpeg -y -i raw_voice.wav -af "silenceremove=start_periods=1:start_silence=0.08:start_threshold=-40dB,areverse,silenceremove=start_periods=1:start_silence=0.08:start_threshold=-40dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.22:stop_threshold=-40dB" public/audio/voice_tight.wav
+   ```
+3. **Render Video + Lip-Sync:** Extract per-frame RMS amplitudes from `voice_tight.wav` to drive `mouthOpen` lip-sync, then render the video (`video_raw.mp4`).
+4. **Generate Matching BGM & Mix (`Voiceover 200%` / `BGM 30%`):** Generate mood-matched BGM via `music_gen:generate_music`, then mux with `ffmpeg`:
+   ```bash
+   ffmpeg -y -i video_raw.mp4 -i public/audio/voice_tight.wav -i public/audio/bgm.wav \
+     -filter_complex "[1:a]volume=2.0[vo];[2:a]volume=0.30,aloop=loop=-1:size=2e+09[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]" \
+     -map 0:v -map "[aout]" -c:v copy -c:a aac -shortest final_video.mp4
+   ```

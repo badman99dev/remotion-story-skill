@@ -101,6 +101,16 @@ Details and gates in `references/workflow.md`. Short form:
    (`scripts/stills.sh`); walk `references/preflight.md`. Fix every warning.
 10. **Render**: `npx remotion render src/index.ts <CompId> out/<name>.mp4`.
 
+
+## Additional Information for Gemini
+
+If you are **Gemini** (with `text_to_speech:generate_speech` and `music_gen:generate_music` available), follow this audio-first creator pipeline automatically whenever making a narrated/story/Shorts video:
+
+1. **Generate Realistic Creator-Tone Voiceover:** Use `text_to_speech:generate_speech` with the right character `voice` (`Puck`, `Fenrir`, `Zephyr`, `Kore`, `Aoede`, `Charon`, `Leda`, `Orus`), `language_code` (`hi-IN`, `en-US`, etc.), and a realistic creator `style` (e.g., *"Energetic, natural creator storytelling tone, crisp pace"*).
+2. **Cut Dead Silence (Keep Pacing Punchy):** Run `ffmpeg` `silenceremove` on the generated WAV to trim leading/trailing dead air and long pauses (`> 0.22s`) so the video never feels slow or boring.
+3. **Build & Render Video with Lip-Sync:** Measure the trimmed audio duration, extract per-frame RMS amplitudes for character lip-sync (`mouthOpen`), and render the Remotion video.
+4. **Generate Matching BGM & Mix Audio Levels:** Generate a matching background track with `music_gen:generate_music`, then mix **Voiceover at `200%` (`volume=2.0`)** and **BGM at `30%` (`volume=0.30`)** into the final `.mp4` via `ffmpeg` (see `references/audio-timeline.md` for exact commands).
+
 ## Common failures → where the fix lives
 
 | Symptom | Read |
