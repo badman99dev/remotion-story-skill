@@ -131,3 +131,20 @@ When building full 3D characters instead of 2.5D cutout planes, follow `referenc
 - **Procedural 3D Toon + Ink Outline + Rubber-Hose** (`MeshToonMaterial`, `BackSide` outlines, animated `TubeGeometry` arms/hands, and rounded cartoon boots).
 - **Rigged `.glb` / `.gltf` Packs** (`SkeletonUtils.clone`, frame-pure `THREE.AnimationMixer.setTime()`, material outfit recoloring, and bone-attached props).
 - **`@pixiv/three-vrm` Avatars** (`VRMUtils.rotateVRM0`, normalized bone signs, and `VRMExpressionManager`).
+
+## 11. 2.5D Glossy Painted Cutout Style (`clearcoat` + Rim-Shine)
+For vibrant Shorts-style 2D characters standing in a 3D world:
+- Draw high-res `CanvasTexture` parts with a **thick `#0f172a` ink outline**, **radial/cylindrical shading** (warm top-left key highlight + deep bottom-right shadow crescent), and **crisp white glossy edge rim-shine streaks** inside the outline.
+- Use `meshPhysicalMaterial` (`clearcoat={0.85–1.0}`, `clearcoatRoughness={0.12}`, `roughness={0.28–0.32}`) with `RoomEnvironment` (`scene.environmentIntensity = 0.45`, keeping `envMapIntensity={0}` on matte floors/walls) inside `<Billboard mode="cylindrical">` so characters catch real sunlight shine without looking flat or paper-thin.
+
+## 12. Never Leave Characters Static (Mandatory Breathing & Eye Blinking)
+Whether **2D** or **3D**, never freeze a character completely motionless during idle, listening, or reaction beats:
+- **Normal Breathing:** Apply a gentle, continuous `frame`-pure chest/body rise or scale:
+  ```ts
+  const breath = Math.sin(frame * 0.08 + seedOffset) * 0.018; // vertical bob or torso scaleY = 1 + breath
+  ```
+- **Periodic Eye Blinking:** Blink naturally every ~90–110 frames (3–4 frames closed, staggered per character so everyone doesn't blink in unison):
+  ```ts
+  const blinkCycle = (frame + seedOffset * 17) % 95;
+  const eyeScaleY = blinkCycle >= 90 && blinkCycle <= 93 ? 0.12 : 1;
+  ```

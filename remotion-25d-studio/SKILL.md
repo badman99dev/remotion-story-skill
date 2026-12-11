@@ -71,6 +71,7 @@ Tips:
 3. **Pivot rigging + parent child-locks.** Limb = nested `<group>` on the joint,
    mesh offset `-length/2`; parents define child limits via `solveBoneChain`.
    *Why: detached arms, backward knees, sliding shoes.* → `references/character-design.md` (+ `references/joints-and-holding.md` for joint basics; for full 3D characters, 3D Toon + Rubber-Hose, rigged `.glb`, or `@pixiv/three-vrm`, see `references/3d-characters.md`)
+   - **Never static (2D & 3D):** Every character—even when idle or listening—must have subtle **breathing** (chest/torso `sin` bob/scale) and **periodic eye blinking** (`~85–110` frame cycle). For **2.5D Glossy Painted Cutouts** (thick ink outline + cylindrical shading + glossy rim-shine + `meshPhysicalMaterial` `clearcoat`), see `references/character-design.md` §11–12.
 4. **Baked physics, guarded IK, delinking props.** Matter.js is baked once and
    sampled by frame; IK clamps reach; thrown props hand off to world space.
    *Why: live stepping is non-deterministic; unguarded IK tears limbs.* → `references/physics-ik.md`
