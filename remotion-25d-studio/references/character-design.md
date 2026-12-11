@@ -125,3 +125,9 @@ When a 2.5D character is used in a scene where the camera orbits, rotates, or mo
 - Cylindrical billboarding rotates only on the **Y-axis** so the character stays planted upright on the floor while facing the camera—never turning paper-thin like a cardboard cutout.
 - Keep `facing={1 | -1}` on the inner `<group>` inside `<Billboard>` so left/right flipping still works relative to the camera.
 - For flat 2.5D shots where the camera stays straight-on (no orbit), billboarding is optional and can be omitted.
+
+## 10. Full 3D Characters (3D Toon, Rigged `.glb`, `@pixiv/three-vrm`)
+When building full 3D characters instead of 2.5D cutout planes, follow `references/3d-characters.md` for:
+- **Procedural 3D Toon + Ink Outline + Rubber-Hose** (`MeshToonMaterial`, `BackSide` outlines, animated `TubeGeometry` arms/hands, and rounded cartoon boots).
+- **Rigged `.glb` / `.gltf` Packs** (`SkeletonUtils.clone`, frame-pure `THREE.AnimationMixer.setTime()`, material outfit recoloring, and bone-attached props).
+- **`@pixiv/three-vrm` Avatars** (`VRMUtils.rotateVRM0`, normalized bone signs, and `VRMExpressionManager`).

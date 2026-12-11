@@ -70,7 +70,7 @@ Tips:
    separate planes, never edits to the character; wrap 2D trees/characters/sprites in `<Billboard>` wherever needed so they don't look like cardboard on camera orbit/move. → `references/diorama-depth.md`
 3. **Pivot rigging + parent child-locks.** Limb = nested `<group>` on the joint,
    mesh offset `-length/2`; parents define child limits via `solveBoneChain`.
-   *Why: detached arms, backward knees, sliding shoes.* → `references/character-design.md` (+ `references/joints-and-holding.md` for joint basics and holding items)
+   *Why: detached arms, backward knees, sliding shoes.* → `references/character-design.md` (+ `references/joints-and-holding.md` for joint basics; for full 3D characters, 3D Toon + Rubber-Hose, rigged `.glb`, or `@pixiv/three-vrm`, see `references/3d-characters.md`)
 4. **Baked physics, guarded IK, delinking props.** Matter.js is baked once and
    sampled by frame; IK clamps reach; thrown props hand off to world space.
    *Why: live stepping is non-deterministic; unguarded IK tears limbs.* → `references/physics-ik.md`
@@ -109,6 +109,8 @@ Details and gates in `references/workflow.md`. Short form:
 | 2D planes go paper-thin / look like cardboard on camera move | diorama-depth (`<Billboard>`) |
 | Props slide when camera moves | diorama-depth (ground anchor) |
 | Arm detaches, knee bends backward, shoe slides | character-design, joints-and-holding |
+| 3D toon head chin banding / boxy shoes / static rubber-hose hands | 3d-characters (no `receiveShadow` on white head, rounded boots, `CatmullRomCurve3` arms) |
+| `.glb` 404 or broken bones / VRM faces backward or squints shut | 3d-characters (no spaces in `public/models/`, `SkeletonUtils.clone`, `rotateVRM0`, `happy <= 0.25`) |
 | Item floats off the hand / pops on pick-up, throw, hand-over | joints-and-holding |
 | IK hand flies off | physics-ik (reach guard) |
 | Pendulum/rope dies in 1 s or differs per render | physics-ik |
