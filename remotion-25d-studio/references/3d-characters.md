@@ -99,3 +99,20 @@ Build shoes from a `cylinderGeometry` ankle shaft + squashed `sphereGeometry` bu
 
 - Always render at least 2 key stills (`npx remotion still src/index.ts <CompId> out.png --frame=25` and `--frame=65`) and inspect them with `view_file` to verify hand movement, boot shape, face alignment, and zero clipping before rendering the final `.mp4`.
 - If `--gl=angle` or `--gl=swiftshader` fails to create a WebGL2 context in headless environments, omit `--gl` and let Remotion use its default headless Chromium backend.
+
+---
+
+## 6. 3D Creature & Organic Sculpting (Dog, Dino, Quadrupeds & Bipeds)
+
+Never build animals out of a single plain sphere + straight cylinders. Use layered anatomical sculpting:
+
+1. **Tapered Silhouette:**
+   - **Quadrupeds (Dog/Wolf/Cat):** Use a broader chest sphere (`z: +0.22`) + narrower hip sphere (`z: -0.20`) + cream chest ruff so the torso tapers naturally.
+   - **Biped Creatures (Dino/Dragon):** Tilt the pear-shaped torso forward (`rotation.x = 0.32`), add an offset belly plate (`z >= 0.25` to prevent z-fighting), dorsal spikes, and a multi-segment tapered tail (`6` spheres with decreasing radius `0.34 * (1 - t * 0.76)`).
+2. **Layered Head Anatomy:**
+   - Combine cranium + protruding snout/muzzle + nostrils + catchlight eyes + flush eyebrow dots/brow-ridges + pink tongue + fangs/collar tag.
+   - For roaring/talking creatures (Dino), parent the lower jaw + tongue inside a hinged `<group>` (`rotation.x = jawOpen`).
+3. **Articulated Gait & Paws:**
+   - **Quadruped Trot:** Pair diagonal legs (`FL + BR` vs `FR + BL`) with `Math.sin(trot) * 0.36`, plus ear bounce and fast tail wag (`Math.sin(frame * 0.42) * 0.45`).
+   - **Biped Stride:** Alternating muscular thigh + shin + 3-toed clawed feet (`-rot * 0.7` counter-tilt to keep soles level near the ground).
+4. **360° Inspection Before Scene Use:** Render both front (`frame=0`) and 3/4 side (`frame=100`) stills to catch protruding brows, belly z-fighting, or floating paws.
