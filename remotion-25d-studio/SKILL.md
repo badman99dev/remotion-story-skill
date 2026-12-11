@@ -106,6 +106,7 @@ Details and gates in `references/workflow.md`. Short form:
 
 If you are **Gemini** (with `text_to_speech:generate_speech` and `music_gen:generate_music` available), follow this audio-first creator pipeline automatically whenever making a narrated/story/Shorts video:
 
+0. **User-Provided Voiceover Priority:** If the user has already provided a voiceover/audio file, **use that exact audio as-is**—do NOT overwrite it with TTS, and **only** run silence-cutting on user-provided audio if the user explicitly asks for it.
 1. **Generate Realistic Creator-Tone Voiceover:** Use `text_to_speech:generate_speech` with the right character `voice` (`Puck`, `Fenrir`, `Zephyr`, `Kore`, `Aoede`, `Charon`, `Leda`, `Orus`), `language_code` (`hi-IN`, `en-US`, etc.), and a realistic creator `style` (e.g., *"Energetic, natural creator storytelling tone, crisp pace"*).
 2. **Cut Dead Silence (Keep Pacing Punchy):** Run `ffmpeg` `silenceremove` on the generated WAV to trim leading/trailing dead air and long pauses (`> 0.22s`) so the video never feels slow or boring.
 3. **Build & Render Video with Lip-Sync:** Measure the trimmed audio duration, extract per-frame RMS amplitudes for character lip-sync (`mouthOpen`), and render the Remotion video.

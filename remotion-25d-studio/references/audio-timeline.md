@@ -37,6 +37,7 @@ captions separately from audio.
 
 If you are **Gemini** and have `text_to_speech:generate_speech` + `music_gen:generate_music`:
 
+0. **User-Provided Voiceover Rule:** If the user already supplied a voiceover file, **use it directly without regenerating TTS**, and run `silenceremove` on user-provided audio **only** when the user explicitly requests silence trimming.
 1. **Generate Realistic Creator Voiceover:** Call `text_to_speech:generate_speech` with a creator-style `style` (e.g., *"Energetic, conversational YouTube Shorts creator tone"*), matching `voice` (`Puck`, `Fenrir`, `Zephyr`, `Kore`, `Aoede`, `Charon`, `Leda`, `Orus`), and `language_code` (`hi-IN`, `en-US`, etc.).
 2. **Cut Silence (No Boring Pauses):** Trim leading/trailing silence and compress long mid-speech gaps before measuring or syncing lip-sync:
    ```bash
