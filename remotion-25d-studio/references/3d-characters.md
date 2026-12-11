@@ -46,6 +46,11 @@ Duplicate key meshes with `side={THREE.BackSide}` and `meshBasicMaterial` in `#0
 - **Mustache:** Pair two arched `capsuleGeometry` halves rotated on Z (`±0.38`) with `BackSide` ink outlines.
 - **Camera-Facing Head:** If the torso is angled (`rotationY={0.22}`), counter-yaw the head group (`rotation={[headNod, -0.2, 0]}`) so the character looks at the camera.
 
+### 3D Lip-Sync & Talking Mouth (WAV Amplitude → `mouthOpen`)
+- **Per-Frame RMS Envelope:** Extract normalized `0..1` per-frame speech amplitudes from the WAV audio (`sqrt(mean(sample^2)) / 32768 * 4.5`, clamped to `1.0`) into JSON so lip-sync is 100% frame-pure across Remotion workers.
+- **Surface Z-Offset Math (No Buried Mouth):** On a head sphere of radius `R` (e.g. `0.62`), place the mouth at `z > sqrt(R^2 - y^2)` (e.g. `y = -0.24`, `z = 0.60`) so it sits cleanly on the face surface and never clips inside the head.
+- **Mouth Rig + Mustache/Jaw Bounce:** Render the mouth when `mouthOpen > 0.04` using a dark oval cavity (`scale.y = 0.22 + mouthOpen * 0.85`), white upper teeth, and pink tongue, and lift any mustache slightly (`+ mouthOpen * 0.022`)—or drive hinged jaw rotation (`0.08 + mouthOpen * 0.28`) on creatures like `Dino3D`.
+
 ### Animated Rubber-Hose Limbs (`CatmullRomCurve3` + `TubeGeometry`)
 Recompute `TubeGeometry` deterministically from `frame` (`useMemo(..., [frame])`) for waving, explaining gestures, and prop-pushing hands:
 ```tsx
