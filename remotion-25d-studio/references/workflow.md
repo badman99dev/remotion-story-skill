@@ -50,7 +50,7 @@ Read `script.md` + `visual.md` + `audio-timeline.md`. **Gate:** `durations.json`
 
 ## 6. WorldStage
 Read `visual.md` (including every scene's `from [document path]` pointers right before coding that scene) and place cast/assets across all story spots on the same 3D textured ground (`FLOOR_Y`…), animate with `<Sequence>`, drive IK/props from pure helpers. Preview on a static wide camera.
-**Gate:** stills at every beat's start/end look right; zero physics warnings. Mark each scene `[x]` in `todo.md` as it finishes.
+**Gate:** trace **every character & moving subject scene-by-scene, second-by-second** (extra scrutiny when **two objects move at once**, e.g. character + moving door) and verify via stills that nothing overlaps or passes through another object; zero physics warnings. Mark each scene `[x]` in `todo.md` as it finishes.
 
 ## 7. CameraDirector
 Read `visual.md` (camera second-by-second, negative prompt, and `from [document path]`) and `camera.md`. Add the camera last, one intent per beat (`<= 2.5s` slow cap, 7-Rule Camera Book, word-synced zoom/rotate). Run the **Full-Video Camera & Collision Audit** via screenshots.
