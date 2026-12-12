@@ -12,7 +12,7 @@ Use this guide when the brief calls for **full 3D characters** (not flat 2.5D cu
 | **A. Procedural 3D Toon + Ink Outline** (`MeshToonMaterial` + `BackSide` + `TubeGeometry`) | YouTube Shorts, explainers, mascots, rubber-hose storytellers | Zero external files, 100% deterministic, instant outfit/prop/expression control | Never use `boxGeometry` for shoes; avoid `receiveShadow` on white toon head spheres |
 | **B. Rigged `.glb` / `.gltf` Packs** (`AnimationMixer` + `SkeletonUtils.clone`) | Low-poly/stylized/realistic humans with built-in clips (`Idle`, `Walk`, `Run`, `Clap`) | Rich motion out of the box; recolorable materials (`Shirt`, `Pants`, `Hair`); bone-attached props | No spaces in `public/models/` filenames; use `--bundle-cache=false` after adding assets |
 | **C. `@pixiv/three-vrm`** (`.vrm` avatars) | Anime/VTuber/expressive humanoids | Standardized `VRMHumanoid` bones, `VRMExpressionManager` (`happy`, `aa`, `blink`), spring bones | Call `VRMUtils.rotateVRM0(vrm)` so VRM 0.x faces `+Z`; keep `happy <= 0.25` to avoid squinting shut |
-| **D. Glossy Plastic Mannequin** (`meshPhysicalMaterial` clearcoat + `RoomEnvironment` reflections) | Toy/mannequin-look Shorts characters: simple shapes, shiny plastic, joint balls | Zero external files, deterministic, very quick to build and recolor per story | Reflections can white-wash the scene; keep them on shiny parts only (see `final-polish.md` §4) |
+| **D. Soft Satin 3D Stylized** (`meshStandardMaterial` soft satin + subtle `RoomEnvironment`) | YouTube Shorts story/explainer characters: tall lean proportions, dark joint spheres, Blender-style soft clay/satin finish | Zero external files, deterministic, natural 3D depth with zero harsh plastic glare | Keep joint spheres `>= 1.12x` limb radius so knees/elbows stay smooth; cap `envMapIntensity <= 0.28` |
 
 ---
 
@@ -128,51 +128,41 @@ Never build animals out of a single plain sphere + straight cylinders. Use layer
 
 ---
 
-## 7. Pipeline D — 3D Glossy Plastic Mannequin
+## 7. Pipeline D — Soft Satin 3D Stylized Character (Blender-Style)
 
-**Look:** simple, clean shapes (rounded cylinder body, round head, tube limbs,
-round joint balls) with a shiny plastic finish and soft reflections. The
-appearance comes from the **material, environment and lighting**, not from
-shape complexity.
+**Look:** tall, lean stylized proportions (1:5 to 1:6 head-to-body ratio), oval head, slim dark neck + collar ring, dark sphere joint balls, and a **soft satin / clay-like 3D finish** (Blender Eevee/Cycles feel) with **zero harsh plastic `clearcoat` glare**.
 
 ### 7.1 Design from the brief
-Write the spec first (`character-design.md` §1): height and proportions
-(chunky vs slim), a palette of 3–4 colors (uniform, accent, skin, hair/hat), and
-one signature element (hat, mustache, badge, bag). Two characters in a video must
-differ in silhouette, not only in color. Don't recreate any existing creator's
-character; make your own.
+Write the spec first (`character-design.md` §1): height and lean proportions, a palette of 3–4 colors (suit/uniform, harness/accent, skin, helmet/hair), and signature elements (brimmed helmet/hat, chest harness & buckle, mustache, backpack). Two characters in a video must differ in silhouette, not only in color. Don't recreate any existing creator's character; make your own.
 
-### 7.2 Parts (every part is a real, rounded primitive)
-- **Head:** slightly squashed sphere; hair or hat as a separate cap/brim piece.
-- **Face:** eyes = white sphere + dark pupil + tiny white catchlight; brows and
-  mustache from capsules (rotate `Math.PI/2` so they lie horizontal); mouth per
-  Pipeline A's lip-sync rig. Seat face parts on the head surface (`z > sqrt(R²−y²)`).
-- **Neck:** small dark cylinder plus a ring (`TorusGeometry`) as collar.
-- **Torso/pelvis:** rounded cylinder (`LatheGeometry` or capsule); belt and chest
-  badge as thin separate pieces slightly proud of the surface.
-- **Limbs:** tapered cylinders/capsules; **a sphere at every joint** (about
-  `1.15×` the limb radius) so bends never show gaps; hands = squashed spheres + thumb.
-- **Shoes:** rounded (ankle cylinder + squashed sphere toe + sole), never boxes.
+### 7.2 Parts (tall lean silhouette + smooth joints)
+- **Head:** slightly oval sphere (`scale={[0.92, 1.08, 0.92]}`); helmet/hat as a separate dome + wide brim + crest piece.
+- **Face:** tall oval dark eyes with crisp white catchlight dots; arched capsule mustache/brows (`rotation={[0, 0, Math.PI / 2 ± tilt]}`); mouth rig per Pipeline A. Seat face parts cleanly on the head surface (`z > sqrt(R²−y²)`).
+- **Neck:** slim dark cylinder plus a torus ring (`TorusGeometry`) as collar.
+- **Torso:** tall tapered cylinder (`cylinderGeometry` + rounded shoulder/hip spheres) with vertical seam, horizontal chest harness/belt strap, buckle, and optional backpack.
+- **Limbs & Joints:** tapered cylinders; **a dark sphere at every joint (`>= 1.12×` the limb radius)** so bends at shoulders, elbows, knees, and ankles stay smooth without jagged edges; shaped hands/gloves and rounded boots (never boxes).
 - **Joint pivots:** nested groups on each ball's center (`joints-and-holding.md`).
 
-### 7.3 Material recipe (starting values: tune on stills)
+### 7.3 Material recipe (Soft Satin — No Plastic Glare)
+Never use `clearcoat={1}` or high `envMapIntensity` on characters—that creates an unnatural shiny plastic toy look. Use soft satin `meshStandardMaterial` instead:
 ```tsx
-// shiny plastic body/limbs/shoes
-<meshPhysicalMaterial color={uniform} roughness={0.18} metalness={0.05}
-  clearcoat={1} clearcoatRoughness={0.08} envMapIntensity={1.0} />
-// skin: much less shiny, or faces look oily
-<meshPhysicalMaterial color={skin} roughness={0.55} clearcoat={0.25} clearcoatRoughness={0.35} envMapIntensity={0.35} />
-// dark joint balls / hair: glossy dark plastic
-<meshPhysicalMaterial color="#111827" roughness={0.25} clearcoat={0.8} envMapIntensity={0.9} />
+// suit / uniform / helmet: soft satin 3D (zero plastic glare)
+<meshStandardMaterial color={suit} roughness={0.48} metalness={0.04} envMapIntensity={0.25} />
+// harness / accent
+<meshStandardMaterial color={harness} roughness={0.46} metalness={0.08} envMapIntensity={0.25} />
+// skin: soft matte (never oily)
+<meshStandardMaterial color={skin} roughness={0.68} metalness={0.0} envMapIntensity={0.12} />
+// dark joint balls: satin dark
+<meshStandardMaterial color="#1e293b" roughness={0.44} metalness={0.06} envMapIntensity={0.2} />
 ```
 Create each material once (`useMemo`) and share it between parts.
 
-### 7.4 Reflections (the "plastic" part)
+### 7.4 Subtle Soft Environment (Ambient Wrap Only)
 ```tsx
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-function GlossyEnvironment({intensity = 0.45}: {intensity?: number}) {
+function SoftEnvironment({intensity = 0.28}: {intensity?: number}) {
   const {gl, scene} = useThree();
-  useMemo(() => {                                   // built once, before frame 0 renders
+  useMemo(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = intensity;
@@ -181,19 +171,10 @@ function GlossyEnvironment({intensity = 0.45}: {intensity?: number}) {
   return null;
 }
 ```
-Put `<GlossyEnvironment />` in `WorldStage`. Then set `envMapIntensity={0}` on
-matte surfaces (floor, walls, grass, skin if you want it flat) so only the
-shiny parts pick up reflections. Never stack extra main lights on `StageLight`.
-If anything washes out, apply `final-polish.md` §4.
+Keep `scene.environmentIntensity <= 0.28` and set `envMapIntensity={0}` on matte ground, fields, sky, and walls. Never stack extra main lights on `StageLight`.
 
-### 7.5 Motion and life
-Pure functions of `frame` (Rule 1): idle breathing, blinking (staggered), gestures
-(`wave`, `explain`, `point`), walk with arm swing and foot roll, head/body
-anticipation. Lip-sync from per-frame amplitude (Pipeline A §"3D Lip-Sync").
-Hold props via `joints-and-holding.md` (grip point on the hand ball).
+### 7.5 Motion, 9:16 Shorts Framing & Captions
+Pure functions of `frame` (Rule 1): idle breathing, periodic blinking (staggered), wind sway, expressive hand-to-helmet/salute & talk poses, and walk with forward/backward X-axis arm swing and foot roll. For vertical Shorts (`1080×1920`), frame the full character with headroom (`zoom ~6.4–6.8`, `lookY ~1.65`) and pair with bold yellow captions using thick dark outlines (`WebkitTextStroke` + `paintOrder: 'stroke fill'`).
 
 ### 7.6 Verify
-Stills of each character alone from front, 3/4 and side at idle and at the
-hardest gesture, plus one mid-orbit still in the real scene. Check: highlights
-sit on shoulders/head/shoes (not a flat glare everywhere), skin stays natural,
-no joint gaps, nothing white-clipped, environment present on frame 0.
+Render stills (`scripts/stills.sh`) at key frames (front, action pose, 3/4 orbit) and inspect them visually. Check: zero plastic glare, full headroom in 9:16 framing, smooth knee/ankle joint balls (`>= 1.12×` limb radius), natural X-axis walk arm swing, and crisp caption legibility.
