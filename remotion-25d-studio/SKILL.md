@@ -112,6 +112,7 @@ Tips:
   poses) and every complex 3D model from several angles; inspect; fix; repeat
   until clean. → `character-design.md` §8
 - **Final polish + no white-out** before rendering. → `references/final-polish.md`
+- **SFX priority (`gfxer-sfx-library` → `LuminaBench/lumina-sfx` → empty).** Use `gfxer-sfx-library` first, fall back to `LuminaBench/lumina-sfx` for custom sounds, and leave the slot empty (never force a bad match) if no perfect SFX fits. → `references/audio-timeline.md`
 
 ## Workflow (every video)
 
