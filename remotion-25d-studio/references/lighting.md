@@ -38,3 +38,15 @@ Warm default palette (override per mood, e.g. night): ambient `#fff5e4` @ 0.65, 
 - **Synchronous `PMREMGenerator` (`useMemo`, NEVER `useEffect`):** Build `scene.environment` (`RoomEnvironment`) inside `useMemo` (or gate async HDRIs with `delayRender()` / `continueRender()`) so reflections exist on Frame 0.
 - **Pre-Warm `Reflector` / `CubeCamera`:** In `useLayoutEffect`, force an initial pass before Frame 0 so planar/cube reflections don't stay black on frames 0–4. Never use `@react-three/drei`'s `<MeshReflectorMaterial>` (`useFrame` breaks determinism).
 - **No White-Out:** Cap `scene.environmentIntensity <= 0.45` (`<= 0.28` for soft satin 3D characters), and set `envMapIntensity={0}` on all matte ground, grass, mountains, sky, and walls.
+
+### Material-Realistic Reflection Strength & Sharpness (Never Mirror-Sharp Everywhere)
+Match both **reflection intensity (`envMapIntensity` / `Reflector` opacity)** and **reflection sharpness (`roughness` / `clearcoatRoughness`)** to the real-world material—never make water, wet floors, or painted objects look as razor-sharp as a glass mirror:
+
+| Surface / Material | `roughness` | `metalness` | `envMapIntensity` / `Reflector` | Reflection Feel |
+| --- | --- | --- | --- | --- |
+| **Mirror / Chrome** | `0.00–0.03` | `0.95–1.0` | `1.2–1.5` (sharp `Reflector`) | Razor-sharp, near-100% reflection |
+| **Water (Lake / Pond / Puddle)** | `0.06–0.16` | `0.05–0.15` | `Reflector` under rippled semi-transparent water (`opacity: 0.55–0.70`) | Bright reflection broken softly by ripples, not a flat mirror |
+| **Polished Marble / Wet Road** | `0.22–0.38` | `0.0–0.10` | `0.45–0.75` (dark `Reflector` + `0.65–0.78` floor opacity) | Soft, diffused floor reflection |
+| **Car Paint / Ceramic / Glossy Metal** | `0.20–0.35` | `0.35–0.65` | `0.7–1.0` (`clearcoat: 0.7–0.9`, `clearcoatRoughness: 0.12–0.22`) | Smooth specular highlight, soft wrap |
+| **Soft Satin 3D Characters / Wood** | `0.45–0.72` | `0.0–0.08` | `0.12–0.28` (no `clearcoat`) | Gentle satin sheen, zero plastic glare |
+| **Grass / Soil / Matte Stone / Cloth / Sky** | `0.88–0.98` | `0.0` | `0` | Zero reflection |
