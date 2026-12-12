@@ -64,12 +64,22 @@ Tips:
 
 | The brief is… | Read |
 | --- | --- |
+| Script or script + audio only (pre-production planning) | `workflow.md` (§0 & §1 — confirm 3D/2.5D/Hybrid, 3–4 `[Recommended]` options, second-by-second plan, `todo.md` + 4 `.md` spec files) |
 | Story with flat characters (2.5D cutouts, glossy painted style) | `character-design.md`, `joints-and-holding.md`, `diorama-depth.md` |
 | Full 3D characters/creatures (3D toon, soft satin 3D stylized, rigged `.glb`, VRM) | `3d-characters.md` |
 | Imported 3D models, images, screen videos, overlays | `diorama-depth.md` (Importing sections) |
 | Product/mechanism explainer (X-ray, exploded view, callouts) | `style/3d-explanation/AGENT.md` + `demo/` |
 | Narrated video (voiceover, lip-sync, BGM) | `audio-timeline.md` (incl. the Gemini TTS/BGM pipeline) |
 | Mixed (3D props + 2.5D characters) | `diorama-depth.md` (hybrid section) + the two above |
+
+## Planning Step (Mandatory When Given Script or Script + Audio)
+
+Before writing any code when the user gives a script (or script + audio):
+1. **Confirm Format:** Ask whether the user wants **3D**, **2.5D**, or **Hybrid**.
+2. **Read Full Skill First:** Read `SKILL.md` and every relevant `references/*.md` file—zero guessing.
+3. **Present 3–4 Options (`[Recommended]` Tag):** Propose 3–4 visual directions and tag the most cinematic, situation-appropriate option as **`[Recommended]`**.
+4. **Present Second-by-Second Visual Plan:** Detail every second's camera move (`<= 2.5s` slow cap), character acting, lighting & reflections, SFX, BGM, and captions.
+5. **Create `todo.md` + 4 Spec Files:** Write `todo.md`, `script.md`, `visual.md`, `characters.md`, and `assets.md` (with buildable looks, explicit negative prompts, and `from [document path]` pointers per scene/entry). **Read `todo.md` and mark each task `[x]` immediately as soon as it finishes** before starting the next task.
 
 ## The seven rules (one line + why; detail in the linked file)
 
@@ -100,6 +110,8 @@ Tips:
 
 ## Always-on quality rules
 
+- **Planning + `todo.md` + 4 spec `.md` files first.** Follow the **Planning Step** above (`script.md`, `visual.md`, `characters.md`, `assets.md`, plus `todo.md`), include `from [document path]` pointers per scene/entry, re-read them before building and animating each scene, and **read + mark `[x]` in `todo.md` immediately after every finished task**. → `references/workflow.md`
+- **One character at a time (strict pass gate).** Before building any character, read its `characters.md` entry + negative prompt; do **not** start the next character until the current one passes all criteria and negative checks via screenshots and is marked `[x]` in `todo.md`. → `references/workflow.md`
 - **Never static (2D and 3D).** Every character, even idle or listening, has
   subtle breathing and periodic eye blinking (~85–110 frame cycle, staggered per
   character). → `character-design.md` §12
@@ -121,19 +133,19 @@ Tips:
 
 Details and gates in `references/workflow.md`. Short form:
 
-1. **Brief → shot list.** Who, where, what happens, dialogue, length, format.
+0. **Pre-Production Planning Gate (Script / Script + Audio).** Confirm **3D / 2.5D / Hybrid**, read the full skill (zero guessing), present **3–4 options (`[Recommended]`)** + a **full second-by-second visual plan** (camera, acting, lighting, SFX, BGM, captions).
+1. **Create `todo.md` + 4 Spec `.md` Files.** Write `todo.md` (live checklist updated `[x]` after every single task) and `script.md`, `visual.md`, `characters.md`, `assets.md` (with buildable details, negative prompts, and `from [document path]` pointers).
 2. **Setup check.** `references/project-setup.md`, then
-   `scripts/install-engine.sh <project> --templates`.
-3. **Inventory** `src/library/` and the premade characters; reuse what fits.
-4. **Build & verify missing art** (characters first, then backgrounds, props,
-   models) following the references; screenshot → inspect → fix.
-5. **Audio → timeline** (`audio-timeline.md`, `buildTimeline()`).
-6. **WorldStage**: place cast, animate with `<Sequence>`, check on a static wide camera.
-7. **CameraDirector**: add the camera last (follow 7-Rule Camera Book + audit every scene's path, overlap, and framing via screenshots → `references/camera.md`).
+   `scripts/install-engine.sh <project> --templates`. Mark `[x]` in `todo.md`.
+3. **Inventory** `src/library/` and the premade characters; reuse what fits. Mark `[x]` in `todo.md`.
+4. **Build & verify missing art** (read `characters.md` / `assets.md` before each piece; **pass 1 character completely—all criteria + zero negative-prompt violations—and mark `[x]` in `todo.md` before starting the next**; screenshot → inspect → fix).
+5. **Audio → timeline** (`audio-timeline.md`, `buildTimeline()`). Mark `[x]` in `todo.md`.
+6. **WorldStage**: re-read `visual.md` + each scene's `from [document path]` pointers right before animating, place cast, animate with `<Sequence>`, check on a static wide camera. Mark each scene `[x]` in `todo.md`.
+7. **CameraDirector**: add the camera last (follow 7-Rule Camera Book + audit every scene's path, overlap, and framing via screenshots → `references/camera.md`). Mark `[x]` in `todo.md`.
 8. **Final Polish Pass** (`final-polish.md`).
 9. **Gate**: `scripts/preflight.sh <project>` + stills at key frames
-   (`scripts/stills.sh`); walk `references/preflight.md`. Fix every warning.
-10. **Render**: `npx remotion render src/index.ts <CompId> out/<name>.mp4`.
+   (`scripts/stills.sh`); walk `references/preflight.md`. Fix every warning. Mark `[x]` in `todo.md`.
+10. **Render**: `npx remotion render src/index.ts <CompId> out/<name>.mp4`. Mark `[x]` in `todo.md`.
 
 ## Common failures → where the fix lives
 
