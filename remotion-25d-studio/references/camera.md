@@ -16,6 +16,86 @@ Every scene file has two components, in this order:
 - `CameraDirector` — `<CameraRig mode="2.5d" enableCollisionGuard />` and nothing else.
 (`assets/templates/Scene.template.tsx` has the skeleton.)
 
+---
+
+## Camera Movement Rule Book (Short-Form & Animation)
+
+### Rule 1: Static Frame Ban (Never Stop the Camera)
+- **Rule:** The camera must **never** remain completely static on screen—not even for 1 second.
+- **What to do:** Even during dialogue holds or idle beats, keep a subtle `2%–5%` slow zoom-in or continuous drift active (`keyframeRatios` must never hold `[from, from, to]` flat with zero motion) so the 3D scene always feels alive.
+
+### Rule 2: Slow Zoom-In (Push-In) — Focus & Suspense
+- **When to use:**
+  - Showing a micro-detail, text, label, or proof.
+  - When a character delivers an important dialogue, secret, or emotional line.
+  - When building tension or suspense.
+- **Effect:** Pulls viewer attention off the background and locks it onto the main subject.
+
+### Rule 3: Fast Zoom-Out (Pull-Back) — Scale & Surprise Reveal
+- **When to use:**
+  - After building curiosity with a close-up, to reveal the full picture.
+  - When showing the massive scale of an object or the entire environment/location.
+- **Effect:** Delivers an "Aha!" or "Whoa!" reveal.
+
+### Rule 4: Pan (Left–Right) & Tilt (Up–Down) — Connection & Space
+- **When to use:**
+  - **Pan (Left ↔ Right):** Multiple characters or items arranged in a line that do not fit simultaneously in a vertical 9:16 frame.
+  - **Tilt (Up ↕ Down):** Connecting vertical relationships (e.g., sky to ground, or an overhead threat to a shelter below).
+- **Effect:** Gives the viewer full spatial awareness without cutting.
+
+### Rule 5: Tracking / Follow Shot — Action & Continuity
+- **When to use:** Whenever a character walks, runs, or enters from one area to another.
+- **Effect:** Avoids jarring cuts and keeps story flow smooth like a movie/game.
+
+### Rule 6: Angle Switch & X-Ray Cut-Away — Retention Reset
+- **When to use:**
+  - **Every 2–4 seconds:** Never hold the exact same camera angle longer than ~4 s—smoothly transition between front, side, top-down (bird's-eye), or back angles.
+  - **X-Ray / Cut-Away:** When explaining an internal mechanism or hidden action, peel back the outer layer and show it from a side/cut-away angle.
+- **No Hard Cuts Inside the Same Scene:** Never use jarring hard camera cuts within the same scene; bridge angles via smooth 3D orbit/arc/dolly travel or dedicated cut-away beats.
+
+### Rule 7: Camera Shake / Crash Zoom — Impact & Danger
+- **When to use:** Explosions, heavy drops, collisions, or sudden danger.
+- **Effect:** Paired with heavy SFX, micro camera shake + crash zoom gives physical weight and punch.
+
+### Quick Summary Table
+
+| Situation / Scene | Camera Move | Main Purpose |
+| --- | --- | --- |
+| New scene / Location | Wide Shot / Slow Zoom-Out | Establish full environment |
+| Important fact / Detail / Dialogue | Slow Zoom-In | Lock attention on main point |
+| Surprise / Big scale reveal | Fast Zoom-Out | Pay off curiosity & shock |
+| Nearby or vertical spatial link | Smooth Pan / Tilt | Connect space without cutting |
+| Character movement / Entry | Tracking / Follow Shot | Smooth flow & continuity |
+| Every 3–4 seconds (retention reset) | Smooth Angle Change / Top-Down | Reset viewer attention |
+| Internal mechanism | X-Ray / Side Cut-Away | Simplify complex logic |
+| Explosion / Drop / Collision | Micro Shake + Crash Zoom | Add weight & punch to action |
+
+---
+
+## 3D Speed-Graph, Word-Sync & Framing Rules
+
+1. **Speed-Graph Easing (No Linear Motion):**
+   - Never use linear camera speed. Use speed-graph easing (`Easing.bezier(...)`) so the camera starts **slow**, accelerates smoothly in the middle of travel, and **slows down as it approaches the subject** (soft settle).
+2. **Word / Script-Synced Fast Rotate or Zoom:**
+   - Sync fast camera rotations (orbit/pan) and push-ins to the **spoken words/phrases in the script** (`buildTimeline()` / `DialogueTimeline`) so the camera snaps smoothly onto whichever subject is being mentioned right as the word lands.
+3. **Minimum Distance & Framing Limits:**
+   - **Multiple subjects (conversations / group beats):** Keep the camera further back so all interacting subjects stay comfortably framed with breathing room.
+   - **Single subject / object (solo focus, no other topic-related object nearby):** You may push in close enough that the character or object covers **up to ~40% of the screen**.
+   - **Hard Exception (Zero Clipping):** Never get so close that **any part** of the character, object, or subject is cropped/cut off by the camera frame.
+
+---
+
+## Mandatory Full-Video Camera & Collision Verification
+
+Before any final render, audit **every scene** across the entire video:
+1. **Zero Screen Overlap:** Confirm in every scene that characters/subjects do not overlap each other awkwardly on screen.
+2. **Zero Missing Camera Movement:** Verify that camera movement code is present and active in **every single scene/Sequence**—no scene is accidentally left static or missing `CameraDirector`.
+3. **Path & Pass-Through Estimation + Screenshot Inspection:**
+   - For every scene, trace the camera's 3D path (`from → mid → to`) and estimate what objects/characters sit in between so the camera never passes **through** (clips) a subject or prop.
+   - Wherever there is any risk of clipping, overlap, or framing cutoff, **take stills/screenshots (`scripts/stills.sh`)**, inspect them visually, and fix the camera path before rendering.
+
+---
+
 ## `CameraRig`
 ```ts
 interface CameraRigProps {
@@ -30,7 +110,7 @@ interface CameraRigProps {
   clearance?: number;                   // default 0.8
 }
 ```
-- **Smooth curves only**: `Easing.bezier(0.25, 0.1, 0.25, 1)`. Linear camera motion reads robotic.
+- **Smooth curves only**: `Easing.bezier(0.25, 0.1, 0.25, 1)` (or punchier speed-graph bezier for fast-travel / slow-settle beats). Linear camera motion reads robotic.
 - **`2.5d` locks yaw/pitch to 0** — flat planes stay flat. Only X (pan), Y (crane) and Z (dolly) move. Use `3d` only when the scene is truly 3D.
 - Choose moves from **story intent** (push in on a realization, pan to follow a walk, hold on a wide for scale), not to show off presets.
 
@@ -40,7 +120,7 @@ Inside a `<Sequence durationInFrames={N}>` Remotion reports **N** (the
 Sequence's length), and `useCurrentFrame()` is local to it, so wrap each shot in
 a Sequence with an explicit `durationInFrames`. Without one, the duration is
 "everything left in the composition", and the move stretches over the wrong length.
-Tune the hold-then-move rhythm per shot with `keyframeRatios`.
+Tune the hold-then-move rhythm per shot with `keyframeRatios` (keeping continuous drift so no frame range is 100% static).
 
 ## Collision guard
 Solid environment registers a box: `<Collider name="Pahad2" min={[-30, -2.2, -15]} max={[30, 8, -11.5]} />`.
