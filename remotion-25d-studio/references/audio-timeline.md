@@ -50,3 +50,8 @@ If you are **Gemini** and have `text_to_speech:generate_speech` + `music_gen:gen
      -filter_complex "[1:a]volume=2.0[vo];[2:a]volume=0.30,aloop=loop=-1:size=2e+09[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]" \
      -map 0:v -map "[aout]" -c:v copy -c:a aac -shortest final_video.mp4
    ```
+
+## Sound Effects (SFX) Priority & Clean-Fallback Rule
+1. **Primary (`gfxer-sfx-library`):** Always use `gfxer-sfx-library` (`GFXER/sfx-library`) first for SFX selection, lead frames, layering, and dB mix levels.
+2. **Custom Fallback (`LuminaBench/lumina-sfx`):** If a needed sound is not in `gfxer-sfx-library`, use `LuminaBench/lumina-sfx` (`engine/` + `recipes/`) to sculpt or layer a custom `.wav` into `public/sfx/`.
+3. **No Perfect Match → Leave Empty:** If neither library gives a **perfect match** for a beat/action, **never force a mismatched or fake SFX**—leave that slot empty/silent (and add a `// TODO(sfx): <cue description> @ frame <N>` note in the scene) so the user can place their own sound later.
