@@ -13,7 +13,7 @@ description: >-
 
 ## What This Skill Teaches & Enforces
 1. **Planning Step (Script / Script + Audio Pre-Production Gate):** Whenever given only a script or script + audio:
-   - First confirm **3D / 2.5D / Hybrid** AND **Delivery Mode** with the user: **(A) Direct MP4 video**, **(B) Self-Render `@remotion/player` ZIP** (built at the end with relative `./assets/...`, WebCodecs MP4 + MediaRecorder WebM export buttons for own-device encoding), or **(C) Demo/Preview First**.
+   - First confirm **3D / 2.5D / Hybrid** AND **Delivery Mode** with the user: **(A) Direct MP4 video**, **(B) Self-Render `@remotion/player` ZIP** (built at the end with relative `./assets/...`, WebCodecs MP4 + MediaRecorder WebM export buttons, shared Resolution & Bitrate selectors, Rendered/Total Frame counter, and live FPS Meter for own-device encoding), or **(C) Demo/Preview First**.
    - Read the entire skill first (zero guessing), then present **3–4 visual options** with **`[Recommended]`** on the most cinematic, situation-fit option.
    - Present a **full second-by-second visual plan** (every second's camera movement, character acting, lighting & reflections, SFX, BGM, and captions).
    - Create **`todo.md`** + **4 spec files** (`script.md`, `visual.md`, `characters.md`, `assets.md`) with buildable looks, explicit **negative prompts**, and `from [document path]` pointers at the bottom of each visual scene, character, and asset entry whenever an applicable doc exists.
