@@ -3,7 +3,7 @@ name: remotion-25d-studio
 description: >-
   Build story, explainer and Shorts videos in Remotion as 2.5D theater-stage
   dioramas (flat art planes in 3D space) or full 3D scenes, with rigged
-  characters (2D cutout, 3D toon, glossy plastic, .glb, VRM), premade SVG characters, imported
+  characters (2D cutout, 3D toon, soft satin 3D, .glb, VRM), premade SVG characters, imported
   3D models/images/video, physics, IK, camera, lighting, narration/lip-sync and
   3D explanation styles (X-ray, exploded view). Rendered deterministically.
   Use whenever the user wants an animated/story/explainer video in Remotion
@@ -65,7 +65,7 @@ Tips:
 | The brief is… | Read |
 | --- | --- |
 | Story with flat characters (2.5D cutouts, glossy painted style) | `character-design.md`, `joints-and-holding.md`, `diorama-depth.md` |
-| Full 3D characters/creatures (3D toon, glossy plastic mannequin, rigged `.glb`, VRM) | `3d-characters.md` |
+| Full 3D characters/creatures (3D toon, soft satin 3D stylized, rigged `.glb`, VRM) | `3d-characters.md` |
 | Imported 3D models, images, screen videos, overlays | `diorama-depth.md` (Importing sections) |
 | Product/mechanism explainer (X-ray, exploded view, callouts) | `style/3d-explanation/AGENT.md` + `demo/` |
 | Narrated video (voiceover, lip-sync, BGM) | `audio-timeline.md` (incl. the Gemini TTS/BGM pipeline) |
