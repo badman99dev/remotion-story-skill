@@ -28,3 +28,12 @@ Adding `RoomEnvironment` + extra rim lights + `Reflector` on top of `StageLight`
 3. **Never Stack Extra Main Lights on `StageLight`:** Do **not** add extra `directionalLight` or `ambientLight` on top of `<StageLight>`. Keep accent/rim `pointLight`s gentle (`intensity: 0.5–0.8`).
 4. **Keep `Reflector` & Plaza Dark:** Use a dark `Reflector` tint (`color: 0x334155`) and dark slate/obsidian stone (`#1e293b`), **never** pale gray (`#cbd5e1` / `0x94a3b8`), or the floor will reflect bright sky and look washed-out white.
 5. **Verify Mid-Orbit Stills:** Always inspect a screenshot at the **front-facing / mid-orbit frame** (`npx remotion still`) to confirm skin tones, blush, and colors stay rich and never clip to white.
+
+## 5. ⚠️ Frame 0–4 Missing Reflection Fix (Remotion Warm-Up)
+In Remotion (`@remotion/three`), reflections often disappear for the **first 3–4 frames** because `useEffect` runs *after* Frame 0, or `Reflector` / `CubeCamera` render targets are still empty on initial frame capture.
+
+**Always apply these 4 rules when using reflections:**
+1. **Synchronous `PMREMGenerator` (`useMemo`, NEVER `useEffect`):** Build `scene.environment` synchronously inside `useMemo` (and wrap async HDRI/env loads in `delayRender()` / `continueRender()`) so the environment map exists on the GPU **before Frame 0**.
+2. **Pre-Warm `Reflector` / `CubeCamera` Before Frame 0:** In `useLayoutEffect`, force an immediate initial pass (e.g., `cubeCamera.update(gl, scene)` or triggering `reflector.onBeforeRender(gl, scene, camera, geom, mat, reflector)` / an initial `gl.render(scene, camera)`) before Remotion captures Frame 0.
+3. **Ban `MeshReflectorMaterial` (`@react-three/drei`):** Never use `<MeshReflectorMaterial>`—it relies on `useFrame`, which breaks Remotion determinism and leaves early frames unreflected. Use Three.js `Reflector` + pre-warm instead.
+4. **Verify Frame 0 Still:** Always check `npx remotion still <CompId> --frame=0` to confirm floor/object reflections are visible from the very first frame.
