@@ -92,9 +92,11 @@ Tips:
    don't hardcode colors. *Why: reuse, and restyling without re-rigging.* → `references/workflow.md`
 6. **Stage first, camera last** (2.5D and 3D). `WorldStage` (no camera code),
    then `CameraDirector`. *Why: faking motion for the camera hides acting bugs.* → `references/camera.md`
-7. **Frontal stage light.** Key light inside the frontal cone; 2D casters get
-   `shadowSide=DoubleSide` + silhouette depth material. *Why: side light turns
-   flat planes into cardboard edges.* → `references/lighting.md`
+7. **Scene-aware light & reflections.** Outdoor sky & night scenes keep
+   default visibility low with the visible Sun/Moon/lamp as the main
+   `castShadow` source + soft camera fill; **indoor & close-up shots** stay
+   brightly pre-lit; 2.5D cutouts use frontal cone + `shadowSide=DoubleSide`;
+   reflections pre-warm before Frame 0. → `references/lighting.md`
 
 ## Always-on quality rules
 
