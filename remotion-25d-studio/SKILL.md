@@ -115,6 +115,7 @@ Tips:
   until clean. → `character-design.md` §8
 - **Final polish + no white-out** before rendering. → `references/final-polish.md`
 - **SFX priority (`gfxer-sfx-library` → `LuminaBench/lumina-sfx` → empty).** Use `gfxer-sfx-library` first, fall back to `LuminaBench/lumina-sfx` for custom sounds, and leave the slot empty (never force a bad match) if no perfect SFX fits. → `references/audio-timeline.md`
+- **Word-synced animated captions (unless opted out).** Skip captions only if explicitly requested; otherwise use word-by-word audio-synced highlight captions with In/Out spring animations and **no black background box**. → `references/audio-timeline.md`
 
 ## Workflow (every video)
 
