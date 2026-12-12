@@ -87,9 +87,9 @@ Every scene file has two components, in this order:
 ---
 
 
-4. **Script-Synced Object Highlighting (Blink + 2D Glowing Arrow + Typing Label):**
-   - When the script/narration names an object or shape, trigger:
-     - **2× Light-Red Blink** on the target 3D object (`emissive: #fca5a5 / #ef4444` double pulse).
+4. **Script-Synced Object Highlighting — Recommended for Explanation Videos (Blink + 2D Glowing Arrow + Typing Label):**
+   - **Recommended for all explanation / educational videos** whenever the script names an object, part, or shape:
+     - **Fast 2× Light-Red Blink** on the target 3D object (`~3–4 frames` per pulse, `emissive: #fca5a5 / #ef4444` double flash).
      - **2D Glowing Arrow + Glowing Typing-Effect Label** projecting from the object (`0 → full text` forward typing).
      - **Reverse-Type Out Before Camera Leaves:** Right before the camera transitions to the next subject, immediately retract the arrow and **reverse-type** the label back to empty (`full text → 0`) so the screen is clean for the next move.
 
