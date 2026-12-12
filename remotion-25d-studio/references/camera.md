@@ -104,6 +104,11 @@ Before any final render, audit **every scene** across the entire video:
    - For every scene, trace the camera's 3D path (`from → mid → to`) and estimate what objects/characters sit in between so the camera never passes **through** (clips) a subject or prop.
    - Wherever there is any risk of clipping, overlap, or framing cutoff, **take stills/screenshots (`scripts/stills.sh`)**, inspect them visually, and fix the camera path before rendering.
 
+### All Moving Subjects & Dual-Moving Collisions (Scene-by-Scene, Second-by-Second)
+Just like the camera, **every character and every moving subject/prop** must be estimated and verified **scene-by-scene and second-by-second** so nothing overlaps, clips into, or passes straight through another subject, wall, or prop:
+- **Trace Every Moving Trajectory:** Estimate each character's and moving prop's bounding box (`x, y, z` + limb/swing radius) second-by-second against nearby furniture, walls, props, and other characters.
+- **Extra Scrutiny for Dual-Moving Interactions (Tip):** Whenever **two things move simultaneously** (e.g., a character walking through an opening/closing **door**, a hand catching a moving prop, or two characters crossing paths), inspect those exact crossing/contact frames **extra carefully** with multi-angle screenshots (`scripts/stills.sh`) and adjust timing/clearance until zero pass-through remains.
+
 ---
 
 ## `CameraRig`
