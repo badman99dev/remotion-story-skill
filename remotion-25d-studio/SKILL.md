@@ -75,7 +75,7 @@ Tips:
 ## Planning Step (Mandatory When Given Script or Script + Audio)
 
 Before writing any code when the user gives a script (or script + audio):
-1. **Confirm Format & Delivery Mode:** Ask whether the user wants **3D**, **2.5D**, or **Hybrid**, AND whether they want **(A) Direct MP4**, **(B) Self-Render `@remotion/player` ZIP** (with WebCodecs MP4 + MediaRecorder WebM export buttons for Spck Editor / own device), or **(C) Demo/Preview First**.
+1. **Confirm Format & Delivery Mode:** Ask whether the user wants **3D**, **2.5D**, or **Hybrid**, AND whether they want **(A) Direct MP4**, **(B) Self-Render `@remotion/player` ZIP** (with WebCodecs MP4 + MediaRecorder WebM export buttons, shared Resolution & Bitrate selectors, Rendered/Total Frame counter, and live FPS Meter for Spck Editor / own device), or **(C) Demo/Preview First**.
 2. **Read Full Skill First:** Read `SKILL.md` and every relevant `references/*.md` file—zero guessing.
 3. **Present 3–4 Options (`[Recommended]` Tag):** Propose 3–4 visual directions and tag the most cinematic, situation-appropriate option as **`[Recommended]`**.
 4. **Present Second-by-Second Visual Plan:** Detail every second's camera move (`<= 2.5s` slow cap), character acting, lighting & reflections, SFX, BGM, and captions.
