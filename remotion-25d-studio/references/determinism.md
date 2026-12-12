@@ -44,4 +44,10 @@ export const mulberry32 = (seed: number) => () => {
 ## Physics
 Matter.js must be **baked once and sampled by frame** — see `physics-ik.md`.
 
+## The one exception: `<Billboard>`
+The engine's `Billboard` uses `useFrame`, only to copy the camera's orientation
+onto a group. It is stateless (no delta, no clock, no accumulation), so it gives
+the same result every time it runs. Don't write your own `useFrame` for anything
+else. Check one still with the camera off-axis to confirm sprites face it.
+
 Enforced mechanically by `scripts/preflight.sh` (greps for the banned APIs).

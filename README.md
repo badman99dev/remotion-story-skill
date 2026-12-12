@@ -1,13 +1,14 @@
 # remotion-story-skill
 
-An agent skill for building story videos in Remotion as **2.5D theater-stage
-dioramas**: rigged characters, baked physics, guarded IK, camera, stage lighting,
-dialogue-driven timing — all deterministic.
+An agent skill for building story and explainer videos in Remotion as **2.5D
+theater-stage dioramas or full 3D scenes**: rigged characters, baked physics,
+guarded IK, camera, stage lighting, dialogue-driven timing — all deterministic.
 
 ```
 remotion-25d-studio/
 ├── SKILL.md            ← entry point (short; links to references)
 ├── references/         ← rules + how-to, loaded on demand
+├── style/              ← ready-made video styles (3d-explanation: AGENT.md + demo/)
 ├── scripts/            ← install-engine, preflight, stills, audio-durations, verify-physics
 └── assets/
     ├── engine/         ← skill-owned mechanics (physics, camera, light, props, timeline)
@@ -16,7 +17,9 @@ remotion-25d-studio/
 
 The skill ships **no characters or backgrounds** by design: the agent designs
 them from each brief using `references/character-design.md` and
-`references/diorama-depth.md`, and saves them into the project's `src/library/`.
+`references/diorama-depth.md`, and saves them into the project's `src/library/`. Premade SVG characters live in
+[Remotion-story-assets](https://github.com/badman99dev/Remotion-story-assets);
+the agent reads each zip's `AGENT.md` before using one.
 
 ## Install
 

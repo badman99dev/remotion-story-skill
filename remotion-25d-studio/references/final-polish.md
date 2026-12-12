@@ -27,4 +27,4 @@ Adding `RoomEnvironment` + extra rim lights + `Reflector` on top of `StageLight`
 2. **Cap `scene.environmentIntensity`:** Set `scene.environmentIntensity = 0.45` (not `1.0`).
 3. **Never Stack Extra Main Lights on `StageLight`:** Do **not** add extra `directionalLight` or `ambientLight` on top of `<StageLight>`. Keep accent/rim `pointLight`s gentle (`intensity: 0.5–0.8`).
 4. **Keep `Reflector` & Plaza Dark:** Use a dark `Reflector` tint (`color: 0x334155`) and dark slate/obsidian stone (`#1e293b`), **never** pale gray (`#cbd5e1` / `0x94a3b8`), or the floor will reflect bright sky and look washed-out white.
-5. **Verify Mid-Orbit Stills:** Always inspect a screenshot at the **front-facing / mid-orbit frame** (`npx remotion still`) with `view_file` to confirm skin tones, blush, and colors stay rich and never clip to white.
+5. **Verify Mid-Orbit Stills:** Always inspect a screenshot at the **front-facing / mid-orbit frame** (`npx remotion still`) to confirm skin tones, blush, and colors stay rich and never clip to white.

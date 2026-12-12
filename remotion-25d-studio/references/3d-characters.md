@@ -1,5 +1,8 @@
 # Full 3D Characters & Animation Pipelines
 
+> Numbers and shapes below come from sample characters. Treat them as patterns:
+> design each character from the brief and derive the values, don't paste them.
+
 Use this guide when the brief calls for **full 3D characters** (not flat 2.5D cutout planes). All 3D character pipelines still follow the core rules: **frame-pure** (`useCurrentFrame()`), **no empty backgrounds**, **Stage first → CameraDirector last**, and **Screenshot → Inspect → Fix** before final render.
 
 ## 1. Pick the Right 3D Character Pipeline
@@ -102,7 +105,7 @@ Build shoes from a `cylinderGeometry` ankle shaft + squashed `sphereGeometry` bu
 
 ## 5. Verification & Headless Render Notes
 
-- Always render at least 2 key stills (`npx remotion still src/index.ts <CompId> out.png --frame=25` and `--frame=65`) and inspect them with `view_file` to verify hand movement, boot shape, face alignment, and zero clipping before rendering the final `.mp4`.
+- Always render at least 2 key stills (`npx remotion still src/index.ts <CompId> out.png --frame=25` and `--frame=65`) and inspect them to verify hand movement, boot shape, face alignment, and zero clipping before rendering the final `.mp4`.
 - If `--gl=angle` or `--gl=swiftshader` fails to create a WebGL2 context in headless environments, omit `--gl` and let Remotion use its default headless Chromium backend.
 
 ---

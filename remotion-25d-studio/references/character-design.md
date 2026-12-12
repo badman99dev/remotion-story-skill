@@ -116,7 +116,7 @@ Never assume an assembled character looks right from code alone:
    - Bind / `idle` pose (frames 0 and ~15)
    - `walk` extremes (heel-strike, mid-stance, toe-off)
    - **Difficult / extreme poses & movements** (high `wave`, max elbow bend, deep knee bend, `facing = -1` mirror, and any story-specific hard action or two-hand hold).
-3. **Inspect Every Screenshot (`view_file`):** Verify that every part is arranged cleanly, feet stay flat in stance, silhouettes read well, and **zero gaps** appear at elbows, knees, shoulders, or hips.
+3. **Inspect Every Screenshot:** Verify that every part is arranged cleanly, feet stay flat in stance, silhouettes read well, and **zero gaps** appear at elbows, knees, shoulders, or hips.
 4. **Fix & Re-verify Loop:** If anything looks off, detached, or gapped in any screenshot, fix the art, joint overlap, or pose angles and **re-take screenshots until every pose looks clean**. Only then save/use the character in `src/library/characters/<Name>/`.
 
 ## 9. Billboarding 2D Characters (Prevent Cardboard Look)

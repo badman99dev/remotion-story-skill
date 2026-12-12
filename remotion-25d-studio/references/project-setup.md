@@ -12,6 +12,7 @@ the version rule automatically.
 - `@remotion/three` has peer dependencies on `three` and `@react-three/fiber`;
   read them for the pinned version: `npm view @remotion/three@<version> peerDependencies`
   and install compatible versions of `three`, `@react-three/fiber`, `react`.
+- Only when the brief needs them: `@pixiv/three-vrm` (VRM avatars); loaders/helpers come from `three/examples/jsm/…` (no extra package).
 - Other engine needs: `matter-js` (+ `@types/matter-js`), TypeScript with `jsx: react-jsx`.
 
 ## Folders
