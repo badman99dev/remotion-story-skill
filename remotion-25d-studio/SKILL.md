@@ -118,8 +118,8 @@ Before writing any code when the user gives a script (or script + audio):
 - **Camera never static + full-video camera audit.** Camera must stay moving in
   every scene (max 2.5s slow movement, speed-graph easing, word-synced rotate/zoom + explanation-recommended tubelight color-matched glow + subtle lift + arrow/typing highlight, max ~40% solo
   framing without clipping, wider for multi-subject, no hard cuts in same scene,
-  7-Rule Camera Book). Verify every scene for zero screen overlap, zero missing
-  camera code, and path pass-through risks via screenshots. → `references/camera.md`
+  7-Rule Camera Book). Verify every scene second-by-second for zero screen overlap, zero missing
+  camera code, and zero path pass-through risks for **both camera and every moving character/subject** (with extra scrutiny when **two things move simultaneously**, e.g., character + moving door) via screenshots. → `references/camera.md`
 - **Never an empty background.** Sky, sun/moon, clouds and a full-width horizon
   (mountains/buildings/trees) on every side the camera can reach. → `diorama-depth.md`
 - **Look before you trust.** Screenshot every assembled character (incl. hard
