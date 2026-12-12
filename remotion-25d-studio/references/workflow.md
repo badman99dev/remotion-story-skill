@@ -4,7 +4,12 @@ Each step ends in a **gate**: don't continue until it passes.
 
 ## 0. Script / Script+Audio Pre-Production Planning Gate (Confirm Format + Read Skill + Present Plan)
 When the user provides **only a script** or **script + audio** (without an already-approved visual plan):
-1. **Confirm Video Format First:** Ask/confirm with the user whether they want a **3D**, **2.5D**, or **3rd/Hybrid** video (e.g., 3D environment + 2.5D cutouts, or 3D Explanation style).
+1. **Confirm Video Format & Delivery Mode First:** Ask/confirm with the user:
+   - **Style/Dimension:** **3D**, **2.5D**, or **3rd/Hybrid** video (e.g., 3D environment + 2.5D cutouts, or 3D Explanation style).
+   - **Delivery Mode:**
+     - **Option A — Direct MP4 Video:** Render the final `.mp4` here via `npx remotion render`.
+     - **Option B — Self-Render / Browser Player ZIP (`@remotion/player`):** Compile the scene into a portable Vite ZIP (`index.html` + relative `./assets/...` + `source/` for Spck Editor / local servers) with **`@remotion/player`**, **Export MP4 (WebCodecs `mp4-muxer`)**, and **Record WebM (`MediaRecorder` fallback)** buttons so the user can preview and encode on their own device.
+     - **Option C — Demo / Preview First:** Render quick stills, low-res preview, or an interactive browser demo before committing to the final full render.
 2. **Read the Entire Skill First (Zero Guessing):** Read `SKILL.md` and all relevant `references/*.md` files before proposing anything—never guess camera curves, lighting, reflections, SFX, or caption rules.
 3. **Present 3–4 Visual Options (`[Recommended]` Tag):** Offer **3–4 concrete creative/visual directions** tailored to the script. Tag the single option that is most cinematic and fits the script's situation best with **`[Recommended]`** and briefly explain why.
 4. **Present the Full Detailed Scene-by-Scene, Second-by-Second Visual Plan:** Lay out every second with zero guesswork:
@@ -57,7 +62,7 @@ Read `visual.md` (camera second-by-second, negative prompt, and `from [document 
 **Gate:** zero `[CameraGuard]` / light warnings, zero overlaps, zero path pass-through risks. Mark done in `todo.md`.
 
 ## 8. Final gate
-`scripts/preflight.sh <project>`; `references/preflight.md` + `references/final-polish.md` checklist; stills at key frames (including Frame 0). Then `npx remotion render src/index.ts <CompId> out/<name>.mp4`. Mark final gate & render `[x]` in `todo.md`.
+`scripts/preflight.sh <project>`; `references/preflight.md` + `references/final-polish.md` checklist; stills at key frames (including Frame 0). Then deliver according to the user's chosen **Delivery Mode** (Option A: `npx remotion render src/index.ts <CompId> out/<name>.mp4`; Option B: Vite `base: './'` `@remotion/player` ZIP with WebCodecs MP4 + MediaRecorder WebM export buttons; Option C: quick preview/demo first). Mark final gate & render `[x]` in `todo.md`.
 
 ## When the user says "make it better/pro"
 Upgrade the **same library file** (more clips, expressions, detail) — never rewrite from scratch or fork a second copy.
