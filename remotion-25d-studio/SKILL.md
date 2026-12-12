@@ -101,6 +101,11 @@ Tips:
 - **Never static (2D and 3D).** Every character, even idle or listening, has
   subtle breathing and periodic eye blinking (~85–110 frame cycle, staggered per
   character). → `character-design.md` §12
+- **Camera never static + full-video camera audit.** Camera must stay moving in
+  every scene (speed-graph easing, word-synced rotate/zoom, max ~40% solo
+  framing without clipping, wider for multi-subject, no hard cuts in same scene,
+  7-Rule Camera Book). Verify every scene for zero screen overlap, zero missing
+  camera code, and path pass-through risks via screenshots. → `references/camera.md`
 - **Never an empty background.** Sky, sun/moon, clouds and a full-width horizon
   (mountains/buildings/trees) on every side the camera can reach. → `diorama-depth.md`
 - **Look before you trust.** Screenshot every assembled character (incl. hard
@@ -120,7 +125,7 @@ Details and gates in `references/workflow.md`. Short form:
    models) following the references; screenshot → inspect → fix.
 5. **Audio → timeline** (`audio-timeline.md`, `buildTimeline()`).
 6. **WorldStage**: place cast, animate with `<Sequence>`, check on a static wide camera.
-7. **CameraDirector**: add the camera last.
+7. **CameraDirector**: add the camera last (follow 7-Rule Camera Book + audit every scene's path, overlap, and framing via screenshots → `references/camera.md`).
 8. **Final Polish Pass** (`final-polish.md`).
 9. **Gate**: `scripts/preflight.sh <project>` + stills at key frames
    (`scripts/stills.sh`); walk `references/preflight.md`. Fix every warning.
