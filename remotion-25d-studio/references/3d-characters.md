@@ -12,6 +12,7 @@ Use this guide when the brief calls for **full 3D characters** (not flat 2.5D cu
 | **A. Procedural 3D Toon + Ink Outline** (`MeshToonMaterial` + `BackSide` + `TubeGeometry`) | YouTube Shorts, explainers, mascots, rubber-hose storytellers | Zero external files, 100% deterministic, instant outfit/prop/expression control | Never use `boxGeometry` for shoes; avoid `receiveShadow` on white toon head spheres |
 | **B. Rigged `.glb` / `.gltf` Packs** (`AnimationMixer` + `SkeletonUtils.clone`) | Low-poly/stylized/realistic humans with built-in clips (`Idle`, `Walk`, `Run`, `Clap`) | Rich motion out of the box; recolorable materials (`Shirt`, `Pants`, `Hair`); bone-attached props | No spaces in `public/models/` filenames; use `--bundle-cache=false` after adding assets |
 | **C. `@pixiv/three-vrm`** (`.vrm` avatars) | Anime/VTuber/expressive humanoids | Standardized `VRMHumanoid` bones, `VRMExpressionManager` (`happy`, `aa`, `blink`), spring bones | Call `VRMUtils.rotateVRM0(vrm)` so VRM 0.x faces `+Z`; keep `happy <= 0.25` to avoid squinting shut |
+| **D. Glossy Plastic Mannequin** (`meshPhysicalMaterial` clearcoat + `RoomEnvironment` reflections) | Toy/mannequin-look Shorts characters: simple shapes, shiny plastic, joint balls | Zero external files, deterministic, very quick to build and recolor per story | Reflections can white-wash the scene; keep them on shiny parts only (see `final-polish.md` §4) |
 
 ---
 
@@ -124,3 +125,75 @@ Never build animals out of a single plain sphere + straight cylinders. Use layer
    - **Quadruped Trot:** Pair diagonal legs (`FL + BR` vs `FR + BL`) with `Math.sin(trot) * 0.36`, plus ear bounce and fast tail wag (`Math.sin(frame * 0.42) * 0.45`).
    - **Biped Stride:** Alternating muscular thigh + shin + 3-toed clawed feet (`-rot * 0.7` counter-tilt to keep soles level near the ground).
 4. **360° Inspection Before Scene Use:** Render both front (`frame=0`) and 3/4 side (`frame=100`) stills to catch protruding brows, belly z-fighting, or floating paws.
+
+---
+
+## 7. Pipeline D — 3D Glossy Plastic Mannequin
+
+**Look:** simple, clean shapes (rounded cylinder body, round head, tube limbs,
+round joint balls) with a shiny plastic finish and soft reflections. The
+appearance comes from the **material, environment and lighting**, not from
+shape complexity.
+
+### 7.1 Design from the brief
+Write the spec first (`character-design.md` §1): height and proportions
+(chunky vs slim), a palette of 3–4 colors (uniform, accent, skin, hair/hat), and
+one signature element (hat, mustache, badge, bag). Two characters in a video must
+differ in silhouette, not only in color. Don't recreate any existing creator's
+character; make your own.
+
+### 7.2 Parts (every part is a real, rounded primitive)
+- **Head:** slightly squashed sphere; hair or hat as a separate cap/brim piece.
+- **Face:** eyes = white sphere + dark pupil + tiny white catchlight; brows and
+  mustache from capsules (rotate `Math.PI/2` so they lie horizontal); mouth per
+  Pipeline A's lip-sync rig. Seat face parts on the head surface (`z > sqrt(R²−y²)`).
+- **Neck:** small dark cylinder plus a ring (`TorusGeometry`) as collar.
+- **Torso/pelvis:** rounded cylinder (`LatheGeometry` or capsule); belt and chest
+  badge as thin separate pieces slightly proud of the surface.
+- **Limbs:** tapered cylinders/capsules; **a sphere at every joint** (about
+  `1.15×` the limb radius) so bends never show gaps; hands = squashed spheres + thumb.
+- **Shoes:** rounded (ankle cylinder + squashed sphere toe + sole), never boxes.
+- **Joint pivots:** nested groups on each ball's center (`joints-and-holding.md`).
+
+### 7.3 Material recipe (starting values: tune on stills)
+```tsx
+// shiny plastic body/limbs/shoes
+<meshPhysicalMaterial color={uniform} roughness={0.18} metalness={0.05}
+  clearcoat={1} clearcoatRoughness={0.08} envMapIntensity={1.0} />
+// skin: much less shiny, or faces look oily
+<meshPhysicalMaterial color={skin} roughness={0.55} clearcoat={0.25} clearcoatRoughness={0.35} envMapIntensity={0.35} />
+// dark joint balls / hair: glossy dark plastic
+<meshPhysicalMaterial color="#111827" roughness={0.25} clearcoat={0.8} envMapIntensity={0.9} />
+```
+Create each material once (`useMemo`) and share it between parts.
+
+### 7.4 Reflections (the "plastic" part)
+```tsx
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+function GlossyEnvironment({intensity = 0.45}: {intensity?: number}) {
+  const {gl, scene} = useThree();
+  useMemo(() => {                                   // built once, before frame 0 renders
+    const pmrem = new THREE.PMREMGenerator(gl);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = intensity;
+    pmrem.dispose();
+  }, [gl, scene, intensity]);
+  return null;
+}
+```
+Put `<GlossyEnvironment />` in `WorldStage`. Then set `envMapIntensity={0}` on
+matte surfaces (floor, walls, grass, skin if you want it flat) so only the
+shiny parts pick up reflections. Never stack extra main lights on `StageLight`.
+If anything washes out, apply `final-polish.md` §4.
+
+### 7.5 Motion and life
+Pure functions of `frame` (Rule 1): idle breathing, blinking (staggered), gestures
+(`wave`, `explain`, `point`), walk with arm swing and foot roll, head/body
+anticipation. Lip-sync from per-frame amplitude (Pipeline A §"3D Lip-Sync").
+Hold props via `joints-and-holding.md` (grip point on the hand ball).
+
+### 7.6 Verify
+Stills of each character alone from front, 3/4 and side at idle and at the
+hardest gesture, plus one mid-orbit still in the real scene. Check: highlights
+sit on shoulders/head/shoes (not a flat glare everywhere), skin stays natural,
+no joint gaps, nothing white-clipped, environment present on frame 0.
