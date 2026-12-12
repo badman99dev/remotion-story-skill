@@ -76,6 +76,7 @@ Every scene file has two components, in this order:
 
 1. **Speed-Graph Easing (No Linear Motion):**
    - Never use linear camera speed. Use speed-graph easing (`Easing.bezier(...)`) so the camera starts **slow**, accelerates smoothly in the middle of travel, and **slows down as it approaches the subject** (soft settle).
+   - **2.5 s Max Slow Camera Limit:** Never leave the camera in slow movement/drift for longer than **2.5 seconds**—always trigger a fast speed-graph move, angle switch, or zoom within `<= 2.5 s`.
 2. **Word / Script-Synced Fast Rotate or Zoom:**
    - Sync fast camera rotations (orbit/pan) and push-ins to the **spoken words/phrases in the script** (`buildTimeline()` / `DialogueTimeline`) so the camera snaps smoothly onto whichever subject is being mentioned right as the word lands.
 3. **Minimum Distance & Framing Limits:**
@@ -84,6 +85,13 @@ Every scene file has two components, in this order:
    - **Hard Exception (Zero Clipping):** Never get so close that **any part** of the character, object, or subject is cropped/cut off by the camera frame.
 
 ---
+
+
+4. **Script-Synced Object Highlighting (Blink + 2D Glowing Arrow + Typing Label):**
+   - When the script/narration names an object or shape, trigger:
+     - **2× Light-Red Blink** on the target 3D object (`emissive: #fca5a5 / #ef4444` double pulse).
+     - **2D Glowing Arrow + Glowing Typing-Effect Label** projecting from the object (`0 → full text` forward typing).
+     - **Reverse-Type Out Before Camera Leaves:** Right before the camera transitions to the next subject, immediately retract the arrow and **reverse-type** the label back to empty (`full text → 0`) so the screen is clean for the next move.
 
 ## Mandatory Full-Video Camera & Collision Verification
 
