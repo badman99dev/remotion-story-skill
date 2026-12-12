@@ -104,7 +104,7 @@ Tips:
   subtle breathing and periodic eye blinking (~85–110 frame cycle, staggered per
   character). → `character-design.md` §12
 - **Camera never static + full-video camera audit.** Camera must stay moving in
-  every scene (max 2.5s slow movement, speed-graph easing, word-synced rotate/zoom + explanation-recommended fast 2x red blink + arrow/typing highlight, max ~40% solo
+  every scene (max 2.5s slow movement, speed-graph easing, word-synced rotate/zoom + explanation-recommended tubelight color-matched glow + subtle lift + arrow/typing highlight, max ~40% solo
   framing without clipping, wider for multi-subject, no hard cuts in same scene,
   7-Rule Camera Book). Verify every scene for zero screen overlap, zero missing
   camera code, and path pass-through risks via screenshots. → `references/camera.md`
