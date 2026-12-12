@@ -29,9 +29,16 @@ length decide the timing; everything else derives from it.
 - Give each beat a camera intent (see `camera.md`); cut/move on line boundaries.
 - Silent gaps are acting time — use them for reactions, walks, props.
 
-## Captions (if wanted)
-Derive caption windows from the same `startFrame/endFrame`; never retime
-captions separately from audio.
+## Captions (Word-Synced Animated Style — Default On Unless Opted Out)
+- **Opt-Out Rule:** If the user/prompt explicitly asks for **no captions** (`"no captions"`, `"bina caption"`, `"without captions"`), **do NOT render captions**.
+- **Default Behavior (Word-by-Word Audio Sync):** Otherwise, **always** add dynamic word-by-word captions synced to exact spoken word timestamps (`wordTimings: {word, startFrame, endFrame}[]` derived from TTS/forced-alignment/audio cues):
+  1. **Zero Black Background Box:** Never put a dark rectangle/pill box behind the sentence. Float text directly over the video using thick dark outline (`WebkitTextStroke: '7px #09090b'`, `paintOrder: 'stroke fill'`) + crisp drop shadow (`0 4px 14px rgba(0,0,0,0.75)`).
+  2. **Spoken-Word Highlight (Not Plain Static Text):** Keep surrounding words crisp white (`#ffffff`) and highlight the **currently spoken word** with a vivid accent color (`#facc15` yellow or `#38bdf8` cyan) + subtle scale pop (`1.0 → 1.14`).
+  3. **In & Out Animations (Sentence + Word):**
+     - **Chunk In (4–6 frames):** `spring` / eased `translateY(18px → 0)`, `scale(0.86 → 1)`, `opacity(0 → 1)`.
+     - **Word Pop:** Each word pops slightly (`scale 1.14`, `-3px` lift) as its `startFrame` hits.
+     - **Chunk Out (last 3–4 frames):** Smooth `opacity(1 → 0)`, `translateY(0 → -10px)`, `scale(1 → 0.94)`—never snap off abruptly.
+  4. **Short Scannable Chunks:** Show **2–4 words** per phrase (never long 10-word paragraphs) in bold display typography (`800–900` weight).
 
 ## Additional Information for Gemini (Voiceover + Silence Cut + BGM Mix)
 
