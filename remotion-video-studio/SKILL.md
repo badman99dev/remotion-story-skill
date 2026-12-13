@@ -120,6 +120,8 @@ Before writing any code when the user gives a script (or script + audio):
   framing without clipping, wider for multi-subject, no hard cuts in same scene,
   7-Rule Camera Book). Verify every scene second-by-second for zero screen overlap, zero missing
   camera code, and zero path pass-through risks for **both camera and every moving character/subject** (with extra scrutiny when **two things move simultaneously**, e.g., character + moving door) via screenshots. → `references/camera.md`
+- **Never empty ground, background, or foreground + real-life shop detail.** In planning (`assets.md` / `visual.md`), always decode textured ground (road/grass/floor), sky + sun/moon, detailed foreground props (dustbin, table, chair, bench), and real-life shop/home layouts (e.g., chai tapri with side tables + center counter, stove, kettle, glasses—never a plain building box). → `references/workflow.md`
+- **No forced animation loops + unique faces/hair.** Never put unnecessary looping animations on characters when the story doesn't call for them—write custom scene-specific animation code (besides subtle idle breathing/blinking). Never give characters identical face shapes or hairstyles (vary oval/andakar, chubby/full cheeks, puffed lower cheeks, square/pear jaws + distinct hair). → `references/workflow.md`, `references/3d-characters.md`
 - **Never an empty background.** Sky, sun/moon, clouds and a full-width horizon
   (mountains/buildings/trees) on every side the camera can reach. → `diorama-depth.md`
 - **Look before you trust.** Screenshot every assembled character (incl. hard

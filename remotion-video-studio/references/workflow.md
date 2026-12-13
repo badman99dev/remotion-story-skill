@@ -34,6 +34,11 @@ Before writing any character, asset, or scene code, create **`todo.md`** plus th
    - **Detailed Look (Buildable Here):** Exact geometry, `CanvasTexture`/GLSL shader, colors, proportions, and reflection roughness achievable in Three.js/Remotion.
    - **Negative Prompt:** Specific lazy AI mistakes to prevent (e.g., plain untextured cube, flat solid color plane, mirror-sharp reflection on matte grass, floating prop).
    - **`from [document path]`:** At the bottom of the entry, list the source/reference path if available (e.g., `from [references/diorama-depth.md, src/library/backgrounds/...]`; leave empty only if none applies).
+   - **Mandatory Environment, Ground, Background & Foreground Decoding (Zero Shortcuts):** At the end of planning in `assets.md` and `visual.md`, explicitly decode and list everything that fills the world:
+     - **Never Leave Ground Empty:** Always specify textured ground matching the situation (road, grass, indoor floor/tiles, village path).
+     - **Never Leave Background Empty (Always Sky + Sun/Moon):** Pack maximum story-appropriate detail into the background (no lazy shortcuts). If it's a **house scene**, list what sits in front of a real home (plants, gate, charpai/cot, electric pole, neighboring houses).
+     - **Never Leave Foreground Empty:** Include detailed foreground props fitting the scene (dustbin, sitting table, chairs, benches, signboards).
+     - **Imagine Real-Life Shops & Locations (Never Plain Building Boxes):** Never describe a shop as a generic box. Imagine what the shop actually sells and detail its real layout—for example, a **chai tapri** has sitting tables/benches on both outer sides and a main counter table in the middle holding the stove/chulha, kettle/tea setup, and glasses.
 **Gate:** `todo.md` and all 4 `.md` files (`script.md`, `visual.md`, `characters.md`, `assets.md`) exist and are complete. Keep reading them—and following every `from [document path]` pointer—step-by-step throughout art building and animation.
 
 ## 2. Setup
@@ -54,7 +59,7 @@ Characters → `character-design.md` / `3d-characters.md`; backgrounds → `dior
 Read `script.md` + `visual.md` + `audio-timeline.md`. **Gate:** `durations.json` + `buildTimeline()` give `totalFrames`, SFX cues, BGM ducking, and word-synced animated captions (no black box unless opted out). Mark done in `todo.md`.
 
 ## 6. WorldStage
-Read `visual.md` (including every scene's `from [document path]` pointers right before coding that scene) and place cast/assets across all story spots on the same 3D textured ground (`FLOOR_Y`…), animate with `<Sequence>`, drive IK/props from pure helpers. Preview on a static wide camera.
+Read `visual.md` (including every scene's `from [document path]` pointers right before coding that scene) and place cast/assets across all story spots on the same 3D textured ground (`FLOOR_Y`…), animate with `<Sequence>`, drive IK/props from pure helpers, and **write custom story-driven animation code for every beat** (never slap forced/unnecessary animation loops onto characters when the story doesn't call for them—only subtle idle breathing/blinking). Preview on a static wide camera.
 **Gate:** trace **every character & moving subject scene-by-scene, second-by-second** (extra scrutiny when **two objects move at once**, e.g. character + moving door) and verify via stills that nothing overlaps or passes through another object; zero physics warnings. Mark each scene `[x]` in `todo.md` as it finishes.
 
 ## 7. CameraDirector

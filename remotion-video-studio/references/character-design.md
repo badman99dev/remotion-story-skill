@@ -148,3 +148,9 @@ Whether **2D** or **3D**, never freeze a character completely motionless during 
   const blinkCycle = (frame + seedOffset * 17) % 95;
   const eyeScaleY = blinkCycle >= 90 && blinkCycle <= 93 ? 0.12 : 1;
   ```
+
+---
+
+## Unique Face Shapes & Hairstyles Across Cast (Never Copy-Paste Faces)
+- **Varied Face Silhouettes:** Never give multiple characters the exact same face shape. Deliberately vary silhouettes across the cast: **oval/egg-shaped (`andakar`)**, **slightly chubby/round cheeks**, **fuller/puffed lower cheeks**, **square jaw**, or **pear-shaped**.
+- **Distinct Hairstyles:** Give every character a unique, recognizable hairstyle (varied partings, curls, pointed locks, length, buns, or headwear) so characters are instantly distinguishable even in silhouette.

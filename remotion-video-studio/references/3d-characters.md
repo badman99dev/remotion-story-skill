@@ -178,3 +178,9 @@ Pure functions of `frame` (Rule 1): idle breathing, periodic blinking (staggered
 
 ### 7.6 Verify
 Render stills (`scripts/stills.sh`) at key frames (front, action pose, 3/4 orbit) and inspect them visually. Check: zero plastic glare, full headroom in 9:16 framing, smooth knee/ankle joint balls (`>= 1.12×` limb radius), natural X-axis walk arm swing, and crisp caption legibility.
+
+---
+
+## Unique Face Shapes & Hairstyles Across Cast (Never Copy-Paste Faces)
+- **Varied Face Silhouettes:** Never give multiple characters the exact same face shape. Deliberately vary silhouettes across the cast: **oval/egg-shaped (`andakar`)**, **slightly chubby/round cheeks**, **fuller/puffed lower cheeks**, **square jaw**, or **pear-shaped**.
+- **Distinct Hairstyles:** Give every character a unique, recognizable hairstyle (varied partings, curls, pointed locks, length, buns, or headwear) so characters are instantly distinguishable even in silhouette.
