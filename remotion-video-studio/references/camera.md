@@ -18,6 +18,15 @@ Every scene file has two components, in this order:
 
 ---
 
+## Reference Camera Videos (`reference-assets/`)
+Two reference videos live in `remotion-video-studio/reference-assets/`:
+- `reference-assets/zackd-fewer-choices.mp4`
+- `reference-assets/zackd-sympathize-thanos.mp4`
+
+**Mandatory Check When Video Viewing Is Available:** If your environment/agent has the capability to watch or inspect videos (e.g., `load_video`, `view_file` on `.mp4`, or sampling frames), **watch/inspect these reference videos before planning or animating camera moves** and match their camera movement style, speed-graph pacing, dynamic transitions, and framing energy.
+
+---
+
 ## Camera Movement Rule Book (Short-Form & Animation)
 
 ### Rule 1: Static Frame Ban (Never Stop the Camera)

@@ -51,3 +51,4 @@ description: >-
 | `remotion-video-studio/assets/templates/` | Starter `Root.template.tsx` and `Scene.template.tsx` |
 | `remotion-video-studio/scripts/` | `install-engine.sh`, `preflight.sh`, `stills.sh`, `audio-durations.sh`, `verify-physics.ts` |
 | `remotion-video-studio/style/3d-explanation/` | 3D explanation video style guide (`AGENT.md`) and reference `demo/` |
+| `remotion-video-studio/reference-assets/` | ZackD reference camera-movement videos (`zackd-fewer-choices.mp4`, `zackd-sympathize-thanos.mp4`) — watch when video-capable |
