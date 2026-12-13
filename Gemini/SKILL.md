@@ -27,8 +27,8 @@ git clone https://github.com/badman99dev/remotion-story-skill.git
 
 Before responding with a plan or writing **any** code, read these files from the cloned repo in order:
 1. `remotion-story-skill/SKILL.md` (root rules + full repository map)
-2. `remotion-story-skill/remotion-25d-studio/SKILL.md` (core studio workflow, 7 Golden Rules, quality checklist)
-3. `remotion-story-skill/remotion-25d-studio/references/workflow.md` (Step-0/Step-1 Planning Gate, `todo.md`, 4 spec `.md` files, and per-character pass gate)
+2. `remotion-story-skill/remotion-video-studio/SKILL.md` (core studio workflow, 7 Golden Rules, quality checklist)
+3. `remotion-story-skill/remotion-video-studio/references/workflow.md` (Step-0/Step-1 Planning Gate, `todo.md`, 4 spec `.md` files, and per-character pass gate)
 
 ---
 
@@ -54,7 +54,7 @@ When the user provides a script, story idea, or script + audio:
 
 ## Step 3: Strict Execution Rules (Read the Repo's Reference Files, Never Guess)
 
-Before building or animating any part, **read the exact matching file inside `remotion-story-skill/remotion-25d-studio/references/`**:
+Before building or animating any part, **read the exact matching file inside `remotion-story-skill/remotion-video-studio/references/`**:
 - **Characters:** `references/character-design.md` (2.5D) or `references/3d-characters.md` (3D). Build **one character at a time**—verify 100% of `characters.md` criteria and zero negative-prompt violations via multi-angle/extreme-pose screenshots before starting the next character.
 - **Stage & Depth:** `references/diorama-depth.md` + `references/physics-ik.md` + `references/joints-and-holding.md`.
 - **Lighting & Reflections:** `references/lighting.md` (outdoor sky & night low default visibility with visible Sun/Moon/lamp as `castShadow` source + soft camera fill; pre-lit bright indoor/close-up; material-realistic reflection sharpness; Frame 0–4 reflection warm-up).

@@ -2,14 +2,14 @@
 name: remotion-story-skill
 description: >-
   Root index for the Remotion 2.5D & 3D Storytelling Studio skill
-  (`remotion-25d-studio`). Strictly read the exact reference files listed below
+  (`remotion-video-studio`). Strictly read the exact reference files listed below
   instead of guessing before writing any character, camera, lighting, reflection,
   audio, SFX, caption, or scene code.
 ---
 
 # Remotion Story Skill (`remotion-story-skill`)
 
-> **STRICT RULE — DO NOT GUESS:** Whatever is covered in this skill **must be read directly from its reference file before coding**. Never guess, improvise, or invent camera curves, lighting rigs, reflection settings, character proportions, SFX pipelines, or caption styles when an exact rule exists in `remotion-25d-studio/`.
+> **STRICT RULE — DO NOT GUESS:** Whatever is covered in this skill **must be read directly from its reference file before coding**. Never guess, improvise, or invent camera curves, lighting rigs, reflection settings, character proportions, SFX pipelines, or caption styles when an exact rule exists in `remotion-video-studio/`.
 
 ## What This Skill Teaches & Enforces
 1. **Planning Step (Script / Script + Audio Pre-Production Gate):** Whenever given only a script or script + audio:
@@ -33,21 +33,21 @@ description: >-
 | `README.md` | Repository overview and installation guide |
 | `Gemini/SKILL.md` | Portable single-file Gemini skill (clone & follow this repo with zero guessing) |
 | `Claude/SKILL.md` | Portable single-file Claude skill (clone & follow this repo with zero guessing) |
-| `remotion-25d-studio/SKILL.md` | Core studio workflow (Steps 0–10), Planning Step, 7 Golden Rules, always-on quality checklist, engine API cheat-sheet |
-| `remotion-25d-studio/references/workflow.md` | Step-0/Step-1 Script-to-Visual gate (3D/2.5D/Hybrid, 3–4 `[Recommended]` options, second-by-second plan), `todo.md` live checklist + 4 spec `.md` files (`script.md`, `visual.md`, `characters.md`, `assets.md`) with negative prompts + `from [document path]` pointers, and per-character pass gate |
-| `remotion-25d-studio/references/camera.md` | 7-Rule Camera Book, `2.5s` max slow camera, speed-graph easing, 40% solo framing, explanation object highlight (tubelight flicker + subtle lift + 2D arrow + typing/reverse-typing), `CameraRig`, collision guard, full-video audit |
-| `remotion-25d-studio/references/lighting.md` | Outdoor sky & night vs. indoor & close-up lighting, GLSL sky/sun rules, 2.5D frontal cone, anti-cardboard shadows, Frame 0–4 reflection warm-up, material reflection strength & sharpness table |
-| `remotion-25d-studio/references/audio-timeline.md` | Voiceover → `buildTimeline()`, word-synced animated captions (no black box, opt-out rule), TTS/BGM mix, SFX priority (`gfxer-sfx-library` → `LuminaBench/lumina-sfx` → empty) |
-| `remotion-25d-studio/references/3d-characters.md` | 4 3D character pipelines (GLB/Mixamo, VRM, Procedural Toon, Soft Satin 3D Stylized Blender-style) |
-| `remotion-25d-studio/references/character-design.md` | 2.5D layered character design, breathing/blinking, multi-angle screenshot verification |
-| `remotion-25d-studio/references/joints-and-holding.md` | Bone chains, joint spheres, picking up, holding, and handing off props |
-| `remotion-25d-studio/references/physics-ik.md` | Baked Matter.js physics, guarded 2-bone IK / FABRIK, `DetachableProp` |
-| `remotion-25d-studio/references/diorama-depth.md` | 3D world depth layers, `<Billboard>`, ground anchors, full-width horizon |
-| `remotion-25d-studio/references/final-polish.md` | Face/outfit detailing, micro-props, overexposure/white-out fixes, Frame 0–4 reflection warm-up |
-| `remotion-25d-studio/references/determinism.md` | Pure frame-driven determinism rules (zero `useFrame` / `Math.random()` / `Date.now()`) |
-| `remotion-25d-studio/references/project-setup.md` | Exact Remotion + Three.js package pinning and setup |
-| `remotion-25d-studio/references/preflight.md` | Pre-render verification gates and still inspection checklist |
-| `remotion-25d-studio/assets/engine/` | Reusable deterministic engine (`camera/`, `lighting/`, `physics/`, `props/`, `rig/`, `vfx/`, `timeline.ts`, `index.ts`) |
-| `remotion-25d-studio/assets/templates/` | Starter `Root.template.tsx` and `Scene.template.tsx` |
-| `remotion-25d-studio/scripts/` | `install-engine.sh`, `preflight.sh`, `stills.sh`, `audio-durations.sh`, `verify-physics.ts` |
-| `remotion-25d-studio/style/3d-explanation/` | 3D explanation video style guide (`AGENT.md`) and reference `demo/` |
+| `remotion-video-studio/SKILL.md` | Core studio workflow (Steps 0–10), Planning Step, 7 Golden Rules, always-on quality checklist, engine API cheat-sheet |
+| `remotion-video-studio/references/workflow.md` | Step-0/Step-1 Script-to-Visual gate (3D/2.5D/Hybrid, 3–4 `[Recommended]` options, second-by-second plan), `todo.md` live checklist + 4 spec `.md` files (`script.md`, `visual.md`, `characters.md`, `assets.md`) with negative prompts + `from [document path]` pointers, and per-character pass gate |
+| `remotion-video-studio/references/camera.md` | 7-Rule Camera Book, `2.5s` max slow camera, speed-graph easing, 40% solo framing, explanation object highlight (tubelight flicker + subtle lift + 2D arrow + typing/reverse-typing), `CameraRig`, collision guard, full-video audit |
+| `remotion-video-studio/references/lighting.md` | Outdoor sky & night vs. indoor & close-up lighting, GLSL sky/sun rules, 2.5D frontal cone, anti-cardboard shadows, Frame 0–4 reflection warm-up, material reflection strength & sharpness table |
+| `remotion-video-studio/references/audio-timeline.md` | Voiceover → `buildTimeline()`, word-synced animated captions (no black box, opt-out rule), TTS/BGM mix, SFX priority (`gfxer-sfx-library` → `LuminaBench/lumina-sfx` → empty) |
+| `remotion-video-studio/references/3d-characters.md` | 4 3D character pipelines (GLB/Mixamo, VRM, Procedural Toon, Soft Satin 3D Stylized Blender-style) |
+| `remotion-video-studio/references/character-design.md` | 2.5D layered character design, breathing/blinking, multi-angle screenshot verification |
+| `remotion-video-studio/references/joints-and-holding.md` | Bone chains, joint spheres, picking up, holding, and handing off props |
+| `remotion-video-studio/references/physics-ik.md` | Baked Matter.js physics, guarded 2-bone IK / FABRIK, `DetachableProp` |
+| `remotion-video-studio/references/diorama-depth.md` | 3D world depth layers, `<Billboard>`, ground anchors, full-width horizon |
+| `remotion-video-studio/references/final-polish.md` | Face/outfit detailing, micro-props, overexposure/white-out fixes, Frame 0–4 reflection warm-up |
+| `remotion-video-studio/references/determinism.md` | Pure frame-driven determinism rules (zero `useFrame` / `Math.random()` / `Date.now()`) |
+| `remotion-video-studio/references/project-setup.md` | Exact Remotion + Three.js package pinning and setup |
+| `remotion-video-studio/references/preflight.md` | Pre-render verification gates and still inspection checklist |
+| `remotion-video-studio/assets/engine/` | Reusable deterministic engine (`camera/`, `lighting/`, `physics/`, `props/`, `rig/`, `vfx/`, `timeline.ts`, `index.ts`) |
+| `remotion-video-studio/assets/templates/` | Starter `Root.template.tsx` and `Scene.template.tsx` |
+| `remotion-video-studio/scripts/` | `install-engine.sh`, `preflight.sh`, `stills.sh`, `audio-durations.sh`, `verify-physics.ts` |
+| `remotion-video-studio/style/3d-explanation/` | 3D explanation video style guide (`AGENT.md`) and reference `demo/` |

@@ -5,7 +5,7 @@ theater-stage dioramas or full 3D scenes**: rigged characters, baked physics,
 guarded IK, camera, stage lighting, dialogue-driven timing — all deterministic.
 
 ```
-remotion-25d-studio/
+remotion-video-studio/
 ├── SKILL.md            ← entry point (short; links to references)
 ├── references/         ← rules + how-to, loaded on demand
 ├── style/              ← ready-made video styles (3d-explanation: AGENT.md + demo/)
@@ -23,17 +23,17 @@ the agent reads each zip's `AGENT.md` before using one.
 
 ## Install
 
-Copy (or symlink) the `remotion-25d-studio/` folder into your agent's skills dir:
+Copy (or symlink) the `remotion-video-studio/` folder into your agent's skills dir:
 
 | Agent | Location |
 | --- | --- |
-| Claude Code | `.claude/skills/remotion-25d-studio/` (project) or `~/.claude/skills/` (global) |
-| OpenCode | `.opencode/skills/remotion-25d-studio/` |
-| Claude.ai | zip the `remotion-25d-studio/` folder and upload it as a skill |
+| Claude Code | `.claude/skills/remotion-video-studio/` (project) or `~/.claude/skills/` (global) |
+| OpenCode | `.opencode/skills/remotion-video-studio/` |
+| Claude.ai | zip the `remotion-video-studio/` folder and upload it as a skill |
 
 ## Use
 
 In a Remotion project: ask the agent for a video. It loads the skill, then runs
 `scripts/install-engine.sh <project> --templates` and follows `references/workflow.md`.
 
-Manual checks: `bash remotion-25d-studio/scripts/preflight.sh <project>`.
+Manual checks: `bash remotion-video-studio/scripts/preflight.sh <project>`.

@@ -1,5 +1,5 @@
 ---
-name: remotion-25d-studio
+name: remotion-video-studio
 description: >-
   Build story, explainer and Shorts videos in Remotion as 2.5D theater-stage
   dioramas (flat art planes in 3D space) or full 3D scenes, with rigged

@@ -27,8 +27,8 @@ git clone https://github.com/badman99dev/remotion-story-skill.git
 
 Before proposing a visual plan or writing **any** code, read:
 1. `remotion-story-skill/SKILL.md`
-2. `remotion-story-skill/remotion-25d-studio/SKILL.md`
-3. `remotion-story-skill/remotion-25d-studio/references/workflow.md`
+2. `remotion-story-skill/remotion-video-studio/SKILL.md`
+3. `remotion-story-skill/remotion-video-studio/references/workflow.md`
 
 ---
 
@@ -54,7 +54,7 @@ When the user gives a script, idea, or script + audio:
 
 ## 3. Execute Strictly From the Repo's Reference Docs
 
-Never guess implementation details—read the exact doc in `remotion-story-skill/remotion-25d-studio/references/` before each phase:
+Never guess implementation details—read the exact doc in `remotion-story-skill/remotion-video-studio/references/` before each phase:
 - **Characters (`character-design.md` / `3d-characters.md`):** Build **one character at a time**; inspect multi-angle & extreme-pose stills; do not start the next character until the current one meets 100% of `characters.md` and has zero negative-prompt violations.
 - **Stage & Physics (`diorama-depth.md`, `physics-ik.md`, `joints-and-holding.md`):** Pure frame-driven determinism (`determinism.md`), no `useFrame` / `Math.random()` / `Date.now()`.
 - **Lighting & Reflections (`lighting.md`):** Low default visibility on outdoor sky & night scenes with visible Sun/Moon/lamp as `castShadow` source + soft camera fill; pre-lit bright indoor & close-up shots; material-accurate reflection sharpness; Frame 0–4 warm-up.
