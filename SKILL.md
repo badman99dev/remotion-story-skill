@@ -31,6 +31,8 @@ description: >-
 | --- | --- |
 | `SKILL.md` (this file) | Root entry point, strict no-guessing rule, Planning Step + `todo.md` mandate, animation-time refresh rule, and full repo map |
 | `README.md` | Repository overview and installation guide |
+| `Gemini/SKILL.md` | Portable single-file Gemini skill (clone & follow this repo with zero guessing) |
+| `Claude/SKILL.md` | Portable single-file Claude skill (clone & follow this repo with zero guessing) |
 | `remotion-25d-studio/SKILL.md` | Core studio workflow (Steps 0–10), Planning Step, 7 Golden Rules, always-on quality checklist, engine API cheat-sheet |
 | `remotion-25d-studio/references/workflow.md` | Step-0/Step-1 Script-to-Visual gate (3D/2.5D/Hybrid, 3–4 `[Recommended]` options, second-by-second plan), `todo.md` live checklist + 4 spec `.md` files (`script.md`, `visual.md`, `characters.md`, `assets.md`) with negative prompts + `from [document path]` pointers, and per-character pass gate |
 | `remotion-25d-studio/references/camera.md` | 7-Rule Camera Book, `2.5s` max slow camera, speed-graph easing, 40% solo framing, explanation object highlight (tubelight flicker + subtle lift + 2D arrow + typing/reverse-typing), `CameraRig`, collision guard, full-video audit |
