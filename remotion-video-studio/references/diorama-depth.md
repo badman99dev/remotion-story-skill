@@ -108,3 +108,14 @@ Whenever the camera orbits, rotates, or pans strongly across a 2.5D/3D scene, fi
 - **Spherical (`mode="spherical"`):** Copies `camera.quaternion` so the plane faces the camera on **all axes (pitch + yaw)**. Use for **floating icons, particles, sun/glow sprites, and 3D HUD callouts**.
 - **When NOT to billboard:** Keep walls, buildings, fences, roads, and room furniture as fixed planes or true 3D geometry so architectural perspective stays grounded.
 - **Pan-Only Behavior:** With `mode="cylindrical"`, lateral `panX` movement causes slight natural parallax rotation toward `camera.position`; `mode="spherical"` stays completely unrotated if the camera only pans without rotating. If a cylindrical object must stay flat during pure lateral pan, copy `camera.rotation.y` instead of `atan2` to `camera.position`.
+
+---
+
+## Environment Palette, Focal Hierarchy & Prop Silhouette Rules (Additive)
+Apply these design rules to every 3D/2.5D environment and surrounding prop:
+- **Complementary Palette & No Crushed Blacks:** Pair warm oranges/reds against cool teals/blues at medium brightness; avoid pure `#000000` crushed blacks so shadows retain readable form.
+- **Focal Hierarchy:** Always make the **main story object the brightest and most detailed item** in the frame compared to background clutter.
+- **No Coplanar Faces & Dynamic Texture Cache Keys:** Never place doors, signs, or plinths coplanar with a wall (offsets `>= 0.02–0.05` prevent z-fighting/shimmer), and include every changing visual state (e.g., stamps, lit signs, wear) in procedural `CanvasTexture` cache keys.
+- **Tapered Posts & Flared Bases:** Never leave lamp posts, poles, or pillars as plain straight cylinders—taper shafts (`top/bottom radius 0.55–0.6`) and give bases a flared foot (`~2x` post radius).
+- **Props With Attitude:** Flare bins outward like buckets, taper hydrants upward, and give vehicles a forward-leaning silhouette (`~35°` raked windshield, crowned rear roof, dipping hood).
+- **Hero Bevel (`>= 6%`) & Silhouette First:** Keep large background blocks crisp, but give small hero props at least `6%` bevel/roundness—and improve the **main silhouette** rather than adding noisy extra bolts or trim.
