@@ -164,3 +164,14 @@ When multiple scenes or story beats share the same 3D textured ground:
 
 ## Hybrid 3D + 2.5D orbit showcase
 When a scene combines true 3D furniture/vehicles with 2.5D characters, a gentle `mode="3d"` `orbit3D` move (e.g. `orbit={[0.22, -0.35]}`, `elevationDeg={15}`) reveals the 3D depth of tables, chairs, and vehicles while keeping 2D cardboard backdrops readable.
+
+---
+
+## Measured Viral Shorts Benchmarks, Whip Tricks & `CAMJUMP` Check (Additive)
+Add these measured benchmarks on top of the rules above (without replacing any 3D, framing, or collision rule):
+- **Active Motion & Micro-Hold:** Keep the camera actively moving ~77% of the time (`> 10%/s`) and drifting ~97% of the time (`> 2%/s`); keep pure holds to `~0.4 s` max.
+- **Move Cadence & Velocity Curve:** Trigger a distinct camera move roughly every `~2.2 s` (median move length `~1.3 s`), ramping up over `~0.3 s`, peaking velocity around **~40% of the move**, and settling softly with a longer ease-out.
+- **Push-In on Noun/Verb (~53%) & Fast Pull-Back (~22%):** Land push-ins directly on the spoken **noun or verb**, and use fast whip pull-backs for scale/context reveals.
+- **3–6 Frame Cross-Dissolves:** At location or time changes, prefer **3–6 frame cross-dissolves** over frequent hard cuts (~1 hard cut per ~65 s short).
+- **Fast-Whip Motion Blur & Hidden Foreground-Wipe Cuts:** Add subtle motion blur on ultra-fast whips, and hide occasional location cuts behind a foreground object wiping across the lens.
+- **`CAMJUMP` Stability Check:** Before final render, verify that camera position, direction, and FOV never pop/jump for 1–2 frames inside a continuous take.
